@@ -3,7 +3,7 @@
 // strips frontmatter, asserts the v3.B SEO baseline tags remain.
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const raw = readFileSync(join(process.cwd(), 'src', 'pages', 'index.astro'), 'utf8');
@@ -26,6 +26,13 @@ describe('SEO baseline (src/pages/index.astro)', () => {
   it('has Open Graph tags', () => {
     expect(html).toMatch(/property="og:title"/);
     expect(html).toMatch(/property="og:url"/);
+    expect(html).toMatch(/property="og:image"/);
+  });
+
+  it('og:image file exists in public/', () => {
+    const m = html.match(/property="og:image" content="https:\/\/markpdf\.dev(\/[^"]+)"/);
+    expect(m).not.toBeNull();
+    expect(existsSync(join(process.cwd(), 'public', m[1]))).toBe(true);
   });
 
   it('has Twitter card meta', () => {

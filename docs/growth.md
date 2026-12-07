@@ -144,3 +144,12 @@ https://search.google.com/search-console directly.
 - **Action:** 85-keyword treg batch → 10 topics (skipped volume-jump artifacts and contract-language templates); SERP checked per page; Markdown→DOCX commands verified on pandoc 3.11; 744–1,300 words each with worked example + failure case; linked from homepage footer, hubs and siblings. Deployed 2026-10-30 (`f7306ff`, live sitemap 23 URLs); `sitemap-index.xml` + `sitemap-0.xml` force-resubmitted to GSC via `lamill settings gsc submit-sitemap --force`.
 - **Result:** TBD — review 28 days after first indexed.
 - **Learning:** TBD.
+
+## 2026-11-20 — IndexNow ping for 21 sitemap URLs
+- **Status:** active
+- **Hypothesis:** Bing/Yandex crawl on IndexNow push regardless of Google's crawl priority, so the 22 non-indexed URLs get a first non-Google index and earliest impressions there.
+- **KPI:** Bing Webmaster indexed count / impressions for markpdf.dev; Google coverage unchanged by this (control).
+- **Baseline:** GSC 1/10 inspected URLs indexed (`/` only); 28d 0 impressions / 0 clicks (2026-11-20 pull). Bing: not measured.
+- **Action:** `portfolio project fix markpdf.dev --rule CHECK_154 --apply` → 21 URLs submitted to IndexNow.
+- **Result:** TBD — review 2026-12-18.
+- **Learning:** TBD.

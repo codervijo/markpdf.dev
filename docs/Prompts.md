@@ -42,3 +42,11 @@ to surface "last AI prompt" per project. Keep entries append-only.
 ## 2026-10-30 — v1.D–v1.F shipped
 > "commit this" / "push it"
 > → `ee31628` (v1.D) and `f7306ff` (v1.E + v1.F) pushed; CF Pages live in ~40s; 14 new URLs return 200, sitemap 9 → 23 URLs, both sitemaps force-resubmitted to GSC. Next: growth reviews 2026-11-11 (v1.C), 2026-11-27 (v1.D + earlier entries), 28d after first indexing for v1.E/v1.F pages.
+
+## 2026-11-20 — IndexNow, repo rename, indexing audit
+> "run project fix to ping IndexNow" / "rename markpdf to markpdf.dev and tell me how we can get those pages from discovered to indexed? are all our pages thick and useful per our custom skills?"
+> → 21 URLs to IndexNow (CHECK_154 ✓); GitHub repo `codervijo/markpdf` → `markpdf.dev`, origin updated (CHECK_040); structural audit of 23 live URLs vs write-lamill-seo-page: all content pages pass; `/pricing/` thin (88 words); no og:image site-wide.
+
+## 2026-11-20 — og:image for every page
+> "add og:image"
+> → `scripts/og.py` (uv inline-deps, Pillow; brand fonts vendored in `scripts/og-fonts/`, OFL) renders 1200×630 cards from each built page's H1 into `public/og/`; `Layout.astro` resolves explicit prop → `/og/<path>.png` → `/og/default.png`; homepage head gets og/twitter image; seo.test asserts og:image + file exists. New pages: build → `uv run scripts/og.py` → build.
