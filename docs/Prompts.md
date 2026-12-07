@@ -50,3 +50,7 @@ to surface "last AI prompt" per project. Keep entries append-only.
 ## 2026-11-20 — og:image for every page
 > "add og:image"
 > → `scripts/og.py` (uv inline-deps, Pillow; brand fonts vendored in `scripts/og-fonts/`, OFL) renders 1200×630 cards from each built page's H1 into `public/og/`; `Layout.astro` resolves explicit prop → `/og/<path>.png` → `/og/default.png`; homepage head gets og/twitter image; seo.test asserts og:image + file exists. New pages: build → `uv run scripts/og.py` → build.
+
+## 2026-12-07 — small indexing fixes
+> "just do small fixes now" (after "plan to get 10k impressions a month" — keyword research paused; SE Ranking out of capacity on treg)
+> → sitemap `lastmod` for `/` + templates from `src/lib/page-dates.mjs` (real content dates, not git dates); `/pricing/` noindex + out of sitemap (22 URLs); vitest env jsdom → node (no test touches the DOM; `make test` was failing on missing jsdom).

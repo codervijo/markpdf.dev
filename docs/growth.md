@@ -153,3 +153,12 @@ https://search.google.com/search-console directly.
 - **Action:** `portfolio project fix markpdf.dev --rule CHECK_154 --apply` → 21 URLs submitted to IndexNow.
 - **Result:** TBD — review 2026-12-18.
 - **Learning:** TBD.
+
+## 2026-12-07 — sitemap lastmod on every URL; `/pricing/` noindexed
+- **Status:** active
+- **Hypothesis:** Fewer, all-substantive URLs with honest `lastmod` dates make the sitemap a more trustworthy crawl signal; dropping the one thin page (88-word `/pricing/`) removes a low-quality signal from a site Google is deprioritising.
+- **KPI:** URL Inspection coverage for the 21 non-indexed sitemap URLs; sitemap "discovered" count in GSC.
+- **Baseline:** 1/10 inspected indexed (`/`); 4 URLs regressed discovered → unknown since 2026-11-20; 28d 5 impressions / 0 clicks / avg pos 42.6 (2026-12-07 pull).
+- **Action:** `src/lib/page-dates.mjs` gives `/` and the templates their real content-change dates (2026-10-30); sitemap 23 → 22 URLs, all with `lastmod`; `/pricing/` noindex + sitemap-excluded.
+- **Result:** TBD — review 2027-01-04.
+- **Learning:** TBD.
