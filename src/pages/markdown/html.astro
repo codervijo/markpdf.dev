@@ -1,0 +1,203 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every example below was run through src/lib/markdown.ts (marked, GFM) and
+// through micromark (CommonMark reference parser) on 2026-12-08; both agree on
+// where each HTML block starts and ends. The "Renders as" panes are marked's
+// output, generated at build time.
+
+const inlineTags = `Press <kbd>Ctrl</kbd> + <kbd>P</kbd>, then choose <mark>Save as PDF</mark>.
+Area: 50 m<sup>2</sup>. Formula: H<sub>2</sub>O.`;
+
+const divNoBlank = `<div style="border:1px solid #ccc; padding:8px">
+**Note:** prices exclude VAT.
+</div>`;
+
+const divBlank = `<div style="border:1px solid #ccc; padding:8px">
+
+**Note:** prices exclude VAT.
+
+</div>`;
+
+const runOn = `<div>Intro</div>
+This line has **bold** text.
+
+This one is a normal paragraph with **bold** text.`;
+
+const pOneLine = `<p align="center">**Not bold**</p>
+
+<p align="center"><strong>Bold</strong></p>`;
+
+const indented = `    <div>Indented four spaces</div>`;
+
+const details = `<details open>
+<summary>Assumptions</summary>
+
+- Client supplies copy by week 2
+- Two revision rounds
+
+</details>`;
+
+const faq = [
+  {
+    q: "Can you use HTML in Markdown?",
+    a: "Yes. CommonMark and GitHub Flavored Markdown both allow raw HTML: inline tags like <kbd> or <sup> inside a sentence, and block tags like <div> or <details> on their own lines. Whether it survives depends on the destination: many hosted platforms sanitize user Markdown and remove some tags or attributes.",
+  },
+  {
+    q: "Why isn't the Markdown inside my <div> rendering?",
+    a: "Without blank lines, everything from the <div> line to the next blank line is treated as raw HTML, so **bold** stays as asterisks. Put a blank line after the opening tag and another before the closing tag, and the content between is parsed as Markdown again.",
+  },
+  {
+    q: "How do I make a collapsible section in Markdown?",
+    a: "Use <details> with a <summary> line, then a blank line, the Markdown content, another blank line and </details>. Add the open attribute if the section should start expanded, which also matters if the document is going to be printed.",
+  },
+  {
+    q: "Can I change text color in Markdown?",
+    a: "Markdown has no color syntax. A <span style=\"color:#b91c1c\">…</span> works where the style attribute is allowed. Many hosted platforms strip style attributes, so check the destination before relying on it.",
+  },
+  {
+    q: "Is it safe to put <script> tags in Markdown?",
+    a: "Renderers like marked pass HTML through unchanged, so whatever displays the output must sanitize it. Markpdf runs its preview through DOMPurify, which removes <script> elements and event-handler attributes such as onclick. Use HTML in Markdown for layout and formatting, not behaviour.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "How to Center Text in Markdown", href: "/markdown/center-text/", docType: "Markdown" },
+  { title: "Comments in Markdown", href: "/markdown/comments/", docType: "Markdown" },
+  { title: "Markdown Superscript and Subscript", href: "/markdown/superscript/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown in HTML: Divs, Tags and Blank Lines | Markpdf"
+  canonicalPath="/markdown/html/"
+  current="markdown"
+  docType="Markdown"
+  h1="Using HTML Inside Markdown (and Markdown Inside HTML)"
+  introText={"You can write HTML straight into a Markdown file: inline tags such as <kbd>, <sup> or <span> work in the middle of a sentence, and block tags such as <div> or <details> work on their own lines. The catch is the other direction. Markdown inside an HTML block is only parsed when blank lines separate it from the tags; without them, **bold** comes out as literal asterisks."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "HTML" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="inline-heading">
+    <h2 id="inline-heading" class="font-serif text-3xl tracking-tight">Inline HTML just works</h2>
+    <p class="mt-4 text-muted-foreground">
+      Tags that sit inside a line of text are passed through as they are, and the Markdown around them is still parsed.
+      This is how you get things Markdown has no syntax for: keyboard keys, highlights,
+      <a href="/markdown/superscript/" class="underline underline-offset-4">superscript and subscript</a>, underlines.
+    </p>
+    <MdExample md={inlineTags} />
+    <p class="mt-4 text-muted-foreground">
+      Markdown also works inside an inline tag on the same line: <code class="font-mono text-[0.9em]">&lt;span&gt;**bold**&lt;/span&gt;</code>
+      renders the bold. The trouble starts with block-level tags.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="block-heading">
+    <h2 id="block-heading" class="font-serif text-3xl tracking-tight">HTML blocks and the blank-line rule</h2>
+    <p class="mt-4 text-muted-foreground">
+      When a line starts with a block-level tag such as <code class="font-mono text-[0.9em]">&lt;div&gt;</code>,
+      <code class="font-mono text-[0.9em]">&lt;table&gt;</code>, <code class="font-mono text-[0.9em]">&lt;details&gt;</code> or
+      <code class="font-mono text-[0.9em]">&lt;p&gt;</code>, the CommonMark parser switches into an HTML block. Everything from that line
+      to the next blank line is copied to the output untouched, and none of it is treated as Markdown.
+    </p>
+    <MdExample md={divNoBlank} note="The asterisks print as typed: the whole <div> is one HTML block, so **Note:** never reaches the Markdown parser." />
+    <p class="mt-4 text-muted-foreground">
+      The blank line ends the HTML block. So put one after the opening tag and one before the closing tag. The content in
+      between becomes ordinary Markdown again, and the closing <code class="font-mono text-[0.9em]">&lt;/div&gt;</code> starts a short
+      HTML block of its own.
+    </p>
+    <MdExample md={divBlank} note="Same box, now with real bold text. Headings, lists and tables work between the blank lines too." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="runon-heading">
+    <h2 id="runon-heading" class="font-serif text-3xl tracking-tight">When the HTML block swallows the next line</h2>
+    <p class="mt-4 text-muted-foreground">
+      The same rule catches text that comes <em>after</em> a block tag. The HTML block doesn't end at the closing tag: it ends
+      at the next blank line. A paragraph that starts on the very next line is pulled into the block and loses its formatting.
+    </p>
+    <MdExample md={runOn} note="The first line after </div> stays raw (its asterisks show); the paragraph after the blank line is parsed normally." />
+    <p class="mt-4 text-muted-foreground">
+      Two more versions of the same mistake:
+    </p>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground">Markdown on the same line as a block tag.</strong> <code class="font-mono text-[0.9em]">&lt;p align="center"&gt;**text**&lt;/p&gt;</code>
+        is one line of HTML, so the asterisks print. Use HTML for the formatting inside, as in the second line below.
+      </li>
+      <li>
+        <strong class="text-foreground">Indenting the tag.</strong> Four or more leading spaces turn the line into an
+        <a href="/markdown/indent/" class="underline underline-offset-4">indented code block</a>, and the tag is shown as text.
+      </li>
+    </ul>
+    <MdExample md={pOneLine} />
+    <MdExample md={indented} note="Four leading spaces make this a code block. Keep block tags at the left margin (up to three spaces is fine)." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="details-heading">
+    <h2 id="details-heading" class="font-serif text-3xl tracking-tight">A collapsible section with details and summary</h2>
+    <p class="mt-4 text-muted-foreground">
+      The most useful block tag in documents is <code class="font-mono text-[0.9em]">&lt;details&gt;</code>: a summary line that expands
+      to show more. It follows the same blank-line rule: the <code class="font-mono text-[0.9em]">&lt;summary&gt;</code> line is HTML, and
+      the list underneath is Markdown because blank lines surround it.
+    </p>
+    <MdExample md={details} note="The open attribute makes it start expanded. Leave it out and the list is hidden until someone clicks the summary." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="flavors-heading">
+    <h2 id="flavors-heading" class="font-serif text-3xl tracking-tight">Other flavors handle Markdown in HTML differently</h2>
+    <p class="mt-4 text-muted-foreground">
+      The blank-line rule is CommonMark's, and GitHub Flavored Markdown inherits it. Two well-known tools take another route:
+    </p>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground">PHP Markdown Extra</strong> parses Markdown inside a block tag when the tag has a
+        <code class="font-mono text-[0.9em]">markdown="1"</code> attribute, as in <code class="font-mono text-[0.9em]">&lt;div markdown="1"&gt;</code>.
+        The attribute is removed from the output.
+      </li>
+      <li>
+        <strong class="text-foreground">Pandoc's own Markdown</strong> parses Markdown inside block-level tags by default. Its
+        <code class="font-mono text-[0.9em]">markdown_attribute</code> extension switches to the opt-in
+        <code class="font-mono text-[0.9em]">markdown=1</code> behaviour instead.
+      </li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      The blank-line version works in all of them, so it's the one to use in a file that might move between tools.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="strip-heading">
+    <h2 id="strip-heading" class="font-serif text-3xl tracking-tight">What gets stripped</h2>
+    <p class="mt-4 text-muted-foreground">
+      A Markdown parser hands HTML through unchanged, so it's up to whatever displays the result to decide what's allowed.
+      Many hosted platforms sanitize user-written Markdown: they remove scripts, event handlers and often
+      <code class="font-mono text-[0.9em]">style</code> attributes or whole tags. Something that works in your editor's preview
+      can vanish on the destination.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      Markpdf runs its preview through DOMPurify with its standard HTML allowlist. Formatting and structure tags are kept:
+      <code class="font-mono text-[0.9em]">div</code>, <code class="font-mono text-[0.9em]">span</code>, <code class="font-mono text-[0.9em]">details</code>,
+      <code class="font-mono text-[0.9em]">kbd</code>, <code class="font-mono text-[0.9em]">mark</code>, <code class="font-mono text-[0.9em]">sup</code>,
+      <code class="font-mono text-[0.9em]">sub</code>, <code class="font-mono text-[0.9em]">dl</code>, HTML tables, and the
+      <code class="font-mono text-[0.9em]">style</code> and <code class="font-mono text-[0.9em]">align</code> attributes. Scripts and
+      attributes like <code class="font-mono text-[0.9em]">onclick</code> are removed.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">HTML blocks in a PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      <a href="/" class="underline underline-offset-4">Markpdf</a> prints exactly what the preview shows, so inline styles,
+      bordered boxes and HTML tables come through as you see them. The one to check is <code class="font-mono text-[0.9em]">&lt;details&gt;</code>:
+      a PDF can't be clicked open, so add the <code class="font-mono text-[0.9em]">open</code> attribute to any section whose contents
+      the client needs to read. For a box that only needs to stand out, a
+      <a href="/markdown/quotes/" class="underline underline-offset-4">blockquote</a> is plain Markdown and needs no HTML at all.
+    </p>
+  </section>
+</GuidePage>

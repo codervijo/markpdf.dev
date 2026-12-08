@@ -1,0 +1,195 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every rendered example below was run through marked (gfm: true), the renderer
+// Markpdf uses, on 2026-12-08. Headings inside MdExample panes are shown as
+// styled text, not real <h1>–<h6>, so they don't enter this page's outline.
+
+const levels = `# Proposal
+## Scope
+### Phase 1: Audit
+#### Deliverables
+##### Notes
+###### Fine print`;
+
+const setext = `Website Redesign Proposal
+=========================
+
+Scope of work
+-------------`;
+
+const noSpace = `#Scope
+
+####### Seven hashes`;
+
+const dashTrap = `Payment is due in 14 days.
+---
+
+Payment is due in 14 days.
+
+---`;
+
+const closing = `## Payment terms ##
+
+## Phase 1 — Audit (*week 1*)`;
+
+const escaped = `\\# 1 priority: fix the login page
+
+#1 priority: no space, so also not a heading`;
+
+const indented = `    # Four spaces in front`;
+
+const anchorHtml = `<a id="terms"></a>
+## Payment terms
+
+See [the terms](#terms).`;
+
+const faq = [
+  {
+    q: "How many heading levels does Markdown have?",
+    a: "Six, matching HTML's <h1> to <h6>: one # for the top level up to ###### for the sixth. Seven or more # characters aren't a heading at all; the line prints as ordinary text.",
+  },
+  {
+    q: "Why is my heading showing the # symbols instead of formatting?",
+    a: "Almost always a missing space: #Heading is plain text in CommonMark and GitHub Flavored Markdown, # Heading is a heading. The other causes are four or more spaces before the #, which turns the line into a code block, and the heading sitting inside a code block or HTML block that isn't parsed as Markdown.",
+  },
+  {
+    q: "Should a Markdown document have only one H1?",
+    a: "Markdown allows any number, but one # heading for the document title and ## for sections is the convention most tools expect. Generated tables of contents, document outlines and many static site generators treat the first H1 as the title, and readers using screen readers navigate by heading level, so skipping levels (# straight to ###) makes the outline harder to follow.",
+  },
+  {
+    q: "How do I link to a heading in Markdown?",
+    a: "Use [text](#heading-id). The id comes from the renderer, not from Markdown: GitHub generates one for every heading (lowercase, spaces become hyphens, most punctuation dropped), but many renderers don't. Where raw HTML is allowed, put <a id=\"name\"></a> above the heading to set the target yourself.",
+  },
+  {
+    q: "How do I make a heading without it being bold or large?",
+    a: "You can't change heading size from Markdown; the stylesheet decides. If you only want bold text, write **text** on its own line instead of using #. Don't pick heading levels for their size: choose them for the document's structure and let the styling follow.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Links", href: "/markdown/links/", docType: "Markdown" },
+  { title: "Markdown Line Breaks and New Lines", href: "/markdown/line-break/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Headers: H1 to H6, Anchors and Fixes | Markpdf"
+  canonicalPath="/markdown/headings/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Write Headings in Markdown"
+  introText={"Start a line with one to six # characters followed by a space: # Title is the top-level heading (H1), ## Section is H2, down to ###### for H6. The space after the # is required. Level 1 and 2 headings can also be written by underlining the text with === or ---."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Headings" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="levels-heading">
+    <h2 id="levels-heading" class="font-serif text-3xl tracking-tight">The six heading levels</h2>
+    <p class="mt-4 text-muted-foreground">
+      The number of <code class="font-mono text-[0.9em]">#</code> characters is the heading level, and each one becomes the HTML
+      element of the same number: <code class="font-mono text-[0.9em]">#</code> is <code class="font-mono text-[0.9em]">&lt;h1&gt;</code>,
+      <code class="font-mono text-[0.9em]">######</code> is <code class="font-mono text-[0.9em]">&lt;h6&gt;</code>. How big each
+      level looks is up to the stylesheet. Markdown only records the structure.
+    </p>
+    <MdExample md={levels} />
+    <p class="mt-4 text-muted-foreground">
+      In practice most documents use three levels. In a proposal, <code class="font-mono text-[0.9em]">#</code> is the title,
+      <code class="font-mono text-[0.9em]">##</code> marks the main sections (scope, timeline, pricing) and
+      <code class="font-mono text-[0.9em]">###</code> marks the parts within them. If you need a fifth or sixth level, the section
+      is usually better split or turned into a <a href="/markdown/lists/" class="underline underline-offset-4">list</a>.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="setext-heading">
+    <h2 id="setext-heading" class="font-serif text-3xl tracking-tight">The underline style</h2>
+    <p class="mt-4 text-muted-foreground">
+      The original Markdown also accepted headings underlined with <code class="font-mono text-[0.9em]">=</code> (level 1) or
+      <code class="font-mono text-[0.9em]">-</code> (level 2). CommonMark calls these <em>setext</em> headings, and the
+      <code class="font-mono text-[0.9em]">#</code> form <em>ATX</em>. Setext headings stop at level 2, and the underline can be
+      any length.
+    </p>
+    <MdExample md={setext} />
+    <p class="mt-4 text-muted-foreground">
+      There's no reason to choose the underline style for new writing, but it explains one of the most confusing bugs in
+      Markdown, shown next.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="dash-heading">
+    <h2 id="dash-heading" class="font-serif text-3xl tracking-tight">A horizontal rule that turns text into a heading</h2>
+    <p class="mt-4 text-muted-foreground">
+      Three dashes on their own line are a horizontal rule, except when they sit directly under a line of text. Then they're a
+      setext underline, and the text above becomes a level 2 heading. Leave a blank line before
+      <code class="font-mono text-[0.9em]">---</code> when you mean a divider:
+    </p>
+    <MdExample md={dashTrap} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="fail-heading">
+    <h2 id="fail-heading" class="font-serif text-3xl tracking-tight">Why a heading shows the # symbols</h2>
+    <p class="mt-4 text-muted-foreground">
+      <strong class="text-foreground">No space after the hashes.</strong> CommonMark and GitHub Flavored Markdown need a space or
+      tab between <code class="font-mono text-[0.9em]">#</code> and the text. Some older renderers accepted
+      <code class="font-mono text-[0.9em]">#Heading</code>, which is why it still appears in old files. Seven or more hashes is
+      never a heading.
+    </p>
+    <MdExample md={noSpace} />
+    <p class="mt-4 text-muted-foreground">
+      <strong class="text-foreground">Four spaces of indentation.</strong> A line indented four spaces or more is an indented code
+      block, so the <code class="font-mono text-[0.9em]">#</code> shows as code. Up to three spaces are allowed. The
+      <a href="/markdown/indent/" class="underline underline-offset-4">indentation guide</a> covers the four-space rule.
+    </p>
+    <MdExample md={indented} />
+    <p class="mt-4 text-muted-foreground">
+      <strong class="text-foreground">A line that should start with # but isn't a heading.</strong> To start a paragraph with a
+      literal hash, escape it with a backslash. A hash without a following space, as in <code class="font-mono text-[0.9em]">#1</code>,
+      is already plain text.
+    </p>
+    <MdExample md={escaped} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="inline-heading">
+    <h2 id="inline-heading" class="font-serif text-3xl tracking-tight">Formatting inside a heading</h2>
+    <p class="mt-4 text-muted-foreground">
+      Headings hold inline Markdown: emphasis, code, links. Closing hashes at the end of the line are optional and are removed,
+      so <code class="font-mono text-[0.9em]">## Payment terms ##</code> renders the same as without them. A heading is always one
+      line. A forced <a href="/markdown/line-break/" class="underline underline-offset-4">line break</a> with a trailing
+      backslash doesn't work there, and the backslash prints.
+    </p>
+    <MdExample md={closing} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="anchor-heading">
+    <h2 id="anchor-heading" class="font-serif text-3xl tracking-tight">Heading anchors and IDs</h2>
+    <p class="mt-4 text-muted-foreground">
+      A link such as <code class="font-mono text-[0.9em]">[Pricing](#pricing)</code> jumps to a heading only if the heading has
+      <code class="font-mono text-[0.9em]">id="pricing"</code> in the HTML. Markdown has no syntax for that ID. The renderer
+      decides. GitHub adds one to every heading in a rendered Markdown file, made by lowercasing the text, turning spaces into
+      hyphens and dropping most punctuation. That's why links like <code class="font-mono text-[0.9em]">#payment-terms</code>
+      work in READMEs. Many other renderers add no ID, and the renderer behind the examples here is one of them: see
+      <a href="/markdown/links/" class="underline underline-offset-4">linking to a heading</a> for what that looks like.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      Where HTML is allowed, an empty anchor above the heading sets the target yourself and works in any renderer:
+    </p>
+    <MdExample md={anchorHtml} note="The anchor is invisible; the link jumps to it. Pick a short ID that won't change when the heading wording does." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Headings in the exported PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      In <a href="/" class="underline underline-offset-4">Markpdf</a>, headings carry the document's design: levels 1 to 4 are set
+      in the serif display face, the first three at fixed, clearly stepped sizes, while levels 5 and 6 fall back to the body font.
+      That's a reason to keep a proposal to three levels: below that, a heading barely stands out from bold body text on the page. In-document jumps such as
+      a clickable table of contents need heading IDs, which Markpdf's renderer doesn't add yet. For now, a contents list in a
+      Markpdf PDF is best written as plain text with section numbers.
+    </p>
+  </section>
+</GuidePage>

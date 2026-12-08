@@ -1,0 +1,193 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every example below was run through src/lib/markdown.ts (marked, GFM) and
+// micromark (CommonMark) on 2026-12-08. The "Term / : Definition" syntax and
+// its rules are from PHP Markdown Extra's documentation and Pandoc's manual
+// (definition_lists extension); neither marked nor micromark implements it.
+
+const extended = `Retainer
+: A fixed monthly fee for reserved hours.
+
+Change request
+: Work outside the agreed scope.
+: Quoted and approved before it starts.`;
+
+const failing = `Deliverable
+: A file or service handed to the client.
+
+Acceptance
+: Written sign-off that a deliverable is complete.`;
+
+const htmlDl = `<dl>
+<dt><strong>Deliverable</strong></dt>
+<dd>A file or service handed to the client.</dd>
+<dt><strong>Acceptance</strong></dt>
+<dd>Written sign-off within 5 business days.</dd>
+<dt><strong>Change request</strong></dt>
+<dd>Any work not listed in section 2, quoted separately.</dd>
+</dl>`;
+
+const ddNoBlank = `<dl>
+<dt>Retainer</dt>
+<dd>**Monthly** fee.</dd>
+</dl>`;
+
+const ddBlank = `<dl>
+<dt>Retainer</dt>
+<dd>
+
+**Monthly** fee.
+
+</dd>
+</dl>`;
+
+const boldBreak = `**Retainer**
+A fixed monthly fee for reserved hours.
+
+**Change request**
+Work outside the agreed scope.`;
+
+const bulleted = `- **Retainer**: a fixed monthly fee.
+- **Change request**: work outside scope.`;
+
+const faq = [
+  {
+    q: "Does GitHub Flavored Markdown support definition lists?",
+    a: "No. The GFM spec extends CommonMark with tables, task lists, strikethrough and autolinks, but not definition lists, so Term / : Definition renders as an ordinary paragraph. Use the HTML <dl> tags where raw HTML is allowed, or a bold term followed by its definition.",
+  },
+  {
+    q: "Why does my definition list render as one paragraph?",
+    a: "Your renderer doesn't support the extended syntax. Without it, the line starting with a colon is just a continuation of the term's paragraph, so you get “Term : Definition” on one line. Switch to <dl> or to a bold-term layout.",
+  },
+  {
+    q: "Can a term have more than one definition?",
+    a: "Yes. In PHP Markdown Extra and Pandoc, add another line starting with a colon under the same term. In HTML, add another <dd> after the <dt>.",
+  },
+  {
+    q: "Can I use Markdown formatting inside <dd>?",
+    a: "Only with blank lines around it. A <dl> starts an HTML block, and everything up to the next blank line is passed through as HTML, so **bold** on the same line as <dd> stays literal. Put the content on its own line with a blank line before and after, or use HTML tags like <strong> inside the <dd>.",
+  },
+  {
+    q: "Should I use a definition list or a table?",
+    a: "Use a definition list when each term has one block of explanation, as in a glossary. Use a table when every item has the same set of attributes, such as a term, an owner and a due date, so readers can scan across columns.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Lists", href: "/markdown/lists/", docType: "Markdown" },
+  { title: "HTML in Markdown", href: "/markdown/html/", docType: "Markdown" },
+  { title: "Markdown Tables", href: "/markdown/tables/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Definition List: Syntax and HTML Fallback | Markpdf"
+  canonicalPath="/markdown/definition-lists/"
+  current="markdown"
+  docType="Markdown"
+  h1="Definition Lists in Markdown"
+  introText={"A definition list pairs terms with their explanations, like a glossary. In flavors that support it, PHP Markdown Extra and Pandoc among them, you put the term on one line and the definition on the next, starting with a colon and a space. CommonMark and GitHub Flavored Markdown have no definition lists, so in those renderers, Markpdf included, use the HTML <dl>, <dt> and <dd> tags, or a bold term with its definition below it."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Definition lists" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="syntax-heading">
+    <h2 id="syntax-heading" class="font-serif text-3xl tracking-tight">The definition list syntax</h2>
+    <p class="mt-4 text-muted-foreground">
+      The syntax comes from PHP Markdown Extra, and Pandoc adopted it with a few additions. A term sits on its own line.
+      Each definition starts on a following line with a colon and a space:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono">{extended}</pre>
+    <p class="mt-4 text-muted-foreground">The rules, as those two tools document them:</p>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>A term has to fit on one line.</li>
+      <li>Separate each entry from the previous definition with a blank line.</li>
+      <li>A term can have several definitions, one colon line each.</li>
+      <li>A definition that runs to several lines should have its continuation lines indented. Pandoc also allows a tilde in place of
+        the colon, and lets definitions hold whole indented blocks: paragraphs, lists or code.</li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="fail-heading">
+    <h2 id="fail-heading" class="font-serif text-3xl tracking-tight">What it looks like without support</h2>
+    <p class="mt-4 text-muted-foreground">
+      In a CommonMark or GFM renderer, a line starting with a colon has no special meaning. It joins the term's paragraph,
+      and the newline between them becomes a space:
+    </p>
+    <MdExample md={failing} note="Each entry collapses into one line reading “Term : Definition”. Nothing is lost, but nothing is formatted either." />
+    <p class="mt-4 text-muted-foreground">
+      That's the result on GitHub and in Markpdf. If a file has to render the same way in
+      several places, avoid the colon syntax and pick one of the fallbacks below.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="html-heading">
+    <h2 id="html-heading" class="font-serif text-3xl tracking-tight">The HTML fallback: dl, dt and dd</h2>
+    <p class="mt-4 text-muted-foreground">
+      HTML has had definition lists all along: <code class="font-mono text-[0.9em]">&lt;dl&gt;</code> wraps the list,
+      <code class="font-mono text-[0.9em]">&lt;dt&gt;</code> holds each term and <code class="font-mono text-[0.9em]">&lt;dd&gt;</code> each
+      definition. Any renderer that allows raw HTML passes them through. Wrapping the term in
+      <code class="font-mono text-[0.9em]">&lt;strong&gt;</code> makes it stand out however the destination styles the list.
+    </p>
+    <MdExample md={htmlDl} />
+    <p class="mt-4 text-muted-foreground">
+      The catch is Markdown inside the definition. <code class="font-mono text-[0.9em]">&lt;dl&gt;</code> starts an
+      <a href="/markdown/html/" class="underline underline-offset-4">HTML block</a>, which runs to the next blank line, so Markdown on those
+      lines is never parsed:
+    </p>
+    <MdExample md={ddNoBlank} note="The asterisks show: the whole list is one HTML block." />
+    <p class="mt-4 text-muted-foreground">
+      Blank lines around the content inside <code class="font-mono text-[0.9em]">&lt;dd&gt;</code> fix it, at the cost of a taller source.
+      For a word or two, HTML formatting such as <code class="font-mono text-[0.9em]">&lt;strong&gt;</code> inside the tag is simpler.
+    </p>
+    <MdExample md={ddBlank} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="plain-heading">
+    <h2 id="plain-heading" class="font-serif text-3xl tracking-tight">Plain Markdown alternatives</h2>
+    <p class="mt-4 text-muted-foreground">
+      Where HTML isn't allowed, or the source should stay readable as plain text, two patterns get close. The first is a
+      bold term with a <a href="/markdown/line-break/" class="underline underline-offset-4">line break</a> (two trailing spaces) and the
+      definition underneath, one paragraph per entry:
+    </p>
+    <MdExample md={boldBreak} note="The two spaces after each term are invisible in the source. A backslash at the end of the line does the same job and can't be trimmed away by an editor." />
+    <p class="mt-4 text-muted-foreground">
+      The second is a bulleted list with a bold term and a colon, which is compact and suits short definitions:
+    </p>
+    <MdExample md={bulleted} />
+    <p class="mt-4 text-muted-foreground">
+      If each term has several attributes (owner, due date, status), a <a href="/markdown/tables/" class="underline underline-offset-4">table</a>
+      reads better than any kind of list.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="glossary-heading">
+    <h2 id="glossary-heading" class="font-serif text-3xl tracking-tight">A glossary in a statement of work</h2>
+    <p class="mt-4 text-muted-foreground">
+      The place definition lists earn their keep in client documents is the definitions section of a contract-style
+      document. Words like <em>deliverable</em>, <em>acceptance</em> and <em>change request</em> carry money, so a
+      <a href="/guide/how-to-write-a-scope-of-work/" class="underline underline-offset-4">scope of work</a> defines them once and uses them
+      consistently. The <code class="font-mono text-[0.9em]">&lt;dl&gt;</code> example above is that section. Keep the terms in the same
+      order they first appear in the document, and capitalise them the same way everywhere they're used, so a reader can
+      tell a defined term from the ordinary word.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Definition lists in the PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      <a href="/" class="underline underline-offset-4">Markpdf</a> keeps <code class="font-mono text-[0.9em]">&lt;dl&gt;</code>,
+      <code class="font-mono text-[0.9em]">&lt;dt&gt;</code> and <code class="font-mono text-[0.9em]">&lt;dd&gt;</code> when it sanitizes the
+      preview, so an HTML definition list prints with each term and definition on separate lines. The colon syntax prints as
+      run-together paragraphs, so convert it before exporting. If you'd rather not write HTML, the bold-term layout prints just
+      as cleanly and stays readable in the source.
+    </p>
+  </section>
+</GuidePage>

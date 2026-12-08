@@ -126,7 +126,8 @@ def main() -> int:
         if re.search(r'name="robots" content="noindex', src):
             print(f"↷ {path} (noindex)", flush=True)
             continue
-        m = re.search(r"(?is)<h1[^>]*>(.*?)</h1>", src)
+        body = re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1>", " ", src)
+        m = re.search(r"(?is)<h1\b[^>]*>(.*?)</h1>", body)
         if not m:
             print(f"↷ {path} (no h1)", flush=True)
             continue

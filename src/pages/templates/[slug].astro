@@ -35,7 +35,7 @@ const breadcrumbLd = {
 ---
 
 <Layout title={`${entry.data.title} (Markdown) — Markpdf`} description={entry.data.description}>
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd).replaceAll("<", "\\u003c")} />
   <div class="min-h-screen bg-background text-foreground">
     <header class="border-b border-border/60 sticky top-0 z-30 bg-background/80 backdrop-blur">
       <div class="mx-auto max-w-5xl px-6 h-16 flex items-center justify-between">

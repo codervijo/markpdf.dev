@@ -1,0 +1,185 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every example below was run through src/lib/markdown.ts (marked, GFM) and
+// micromark (CommonMark) on 2026-12-08. Neither has a footnote extension, so
+// the [^1] examples show what a renderer without footnote support produces.
+// Footnote behaviour on GitHub and in Pandoc is taken from their official docs
+// (docs.github.com basic formatting syntax; pandoc.org MANUAL, footnotes).
+
+const extendedSyntax = `Here is a simple footnote[^1].
+
+[^1]: My reference.`;
+
+const longNote = `The fee covers two revision rounds.[^revisions]
+
+[^revisions]: A round is one consolidated list of changes.
+
+    Extra rounds are billed at the hourly rate.`;
+
+const urlNote = `Fee is fixed[^1].
+
+[^1]: https://example.com/terms`;
+
+const manual = `Fee is fixed.<sup>1</sup> Hosting is billed separately.<sup>2</sup>
+
+---
+
+1. Covers the scope in section 2. Changes are quoted separately.
+2. At cost, invoiced monthly.`;
+
+const citations = `The site runs on a managed host.<sup>1</sup>
+Backups are kept off-site for 30 days.<sup>2</sup>
+
+**Sources**
+
+1. Hosting agreement, section 4.
+2. Backup policy, [example.com/backups](https://example.com/backups).`;
+
+const faq = [
+  {
+    q: "Does GitHub support Markdown footnotes?",
+    a: "Yes. GitHub's documentation lists the [^1] syntax for footnotes in Markdown on GitHub, and the note renders at the bottom wherever you define it. The same page notes one exception: footnotes are not supported in wikis.",
+  },
+  {
+    q: "Why do my footnotes show up as [^1] in the output?",
+    a: "Footnotes aren't part of CommonMark or the GitHub Flavored Markdown spec, so a renderer without a footnote extension prints the marker and the definition as plain text. Either enable the renderer's footnote option if it has one, or write the note by hand with <sup>1</sup> and a numbered list.",
+  },
+  {
+    q: "Where should I put the footnote definitions?",
+    a: "Anywhere, in renderers that support them. GitHub's docs say the position in the source doesn't affect where the note renders, and Pandoc's manual says notes may appear anywhere except inside other block elements such as lists, block quotes or tables. Many writers keep them right after the paragraph that cites them, which makes editing easier.",
+  },
+  {
+    q: "Can a footnote have more than one paragraph?",
+    a: "In Pandoc, yes: indent the following paragraphs so they belong to the note, the way multi-paragraph list items work. GitHub's docs describe line breaks inside a footnote using two trailing spaces at the end of a line.",
+  },
+  {
+    q: "How do I cite sources in a Markdown document?",
+    a: "Put a numbered marker after the claim, either a footnote [^1] where it's supported or <sup>1</sup> elsewhere, and list the sources in a numbered list at the end under a Sources heading. Give each source enough to find it again: author or organisation, title, date and a link.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Superscript and Subscript", href: "/markdown/superscript/", docType: "Markdown" },
+  { title: "Markdown Links", href: "/markdown/links/", docType: "Markdown" },
+  { title: "Markdown Lists", href: "/markdown/lists/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Footnotes: Syntax, Support and Citations | Markpdf"
+  canonicalPath="/markdown/footnotes/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Add Footnotes in Markdown"
+  introText={"Put a marker like [^1] where the note belongs, then define the note on its own line anywhere in the file: [^1]: Your note. Renderers with footnote support, including GitHub and Pandoc, number the notes and move them to the bottom. Footnotes aren't part of CommonMark or the GFM spec, though, so elsewhere both lines print as plain text. There, write the marker as <sup>1</sup> and the notes as a numbered list."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Footnotes" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="syntax-heading">
+    <h2 id="syntax-heading" class="font-serif text-3xl tracking-tight">The footnote syntax</h2>
+    <p class="mt-4 text-muted-foreground">
+      The syntax most tools share has two halves. The reference, <code class="font-mono text-[0.9em]">[^1]</code>, goes in the text right
+      after the word or sentence it annotates, with no space before it. The definition, <code class="font-mono text-[0.9em]">[^1]: text</code>,
+      goes on a line of its own. The label after the caret only pairs the two: Pandoc's manual says the output is numbered
+      sequentially whatever labels you use, so <code class="font-mono text-[0.9em]">[^pricing]</code> is as good as
+      <code class="font-mono text-[0.9em]">[^1]</code> and easier to keep track of in a long document. Pandoc doesn't allow spaces
+      in the label.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      Here is the example from GitHub's own documentation, rendered by Markpdf's engine, which follows GFM and has no footnote
+      extension:
+    </p>
+    <MdExample md={extendedSyntax} note="Without footnote support, the marker stays in the sentence and the definition becomes an ordinary paragraph. On GitHub the same text gives a superscript 1 linked to a note at the bottom." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="support-heading">
+    <h2 id="support-heading" class="font-serif text-3xl tracking-tight">Where footnotes work</h2>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground">GitHub:</strong> supported in Markdown on GitHub, with the note always shown at the bottom.
+        GitHub's docs exclude wikis.
+      </li>
+      <li>
+        <strong class="text-foreground">Pandoc:</strong> supported by its default Markdown, including multi-paragraph notes. The
+        <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">Pandoc guide</a> covers turning that Markdown into a PDF.
+      </li>
+      <li>
+        <strong class="text-foreground">PHP Markdown Extra</strong> and other extended flavors, often as an option you switch on.
+      </li>
+      <li>
+        <strong class="text-foreground">Strict CommonMark renderers</strong> and GFM-only libraries such as marked: no support.
+      </li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      Longer notes use indentation. In Pandoc, paragraphs indented under the definition belong to the same note:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono">{longNote}</pre>
+    <p class="mt-4 text-muted-foreground">
+      In a renderer without footnotes, that indented line would become a <a href="/markdown/code-blocks/" class="underline underline-offset-4">code
+      block</a>, one more reason to check what the destination supports before relying on the syntax.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="link-heading">
+    <h2 id="link-heading" class="font-serif text-3xl tracking-tight">When a footnote turns into a link</h2>
+    <p class="mt-4 text-muted-foreground">
+      A footnote whose text is just a URL fails in a stranger way. Without footnote support,
+      <code class="font-mono text-[0.9em]">[^1]: https://…</code> is a valid reference-link definition, with
+      <code class="font-mono text-[0.9em]">^1</code> as its label. The definition line disappears and the marker in the text becomes a link:
+    </p>
+    <MdExample md={urlNote} note="The output reads “Fee is fixed^1.” with ^1 linking to the URL. The note itself is gone, so nothing tells the reader what the link is." />
+    <p class="mt-4 text-muted-foreground">
+      If a citation is only a URL, add words in front of it, such as <code class="font-mono text-[0.9em]">[^1]: Terms of service, https://…</code>.
+      A renderer without footnotes then prints the line as text instead of silently swallowing it.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="manual-heading">
+    <h2 id="manual-heading" class="font-serif text-3xl tracking-tight">Footnotes that work everywhere</h2>
+    <p class="mt-4 text-muted-foreground">
+      Where the syntax isn't supported, build the footnote from two things every renderer that allows HTML understands: a
+      <code class="font-mono text-[0.9em]">&lt;sup&gt;</code> number in the text and a numbered list at the end. A horizontal rule
+      separates the notes from the body, the way a printed footnote area does.
+    </p>
+    <MdExample md={manual} note="You number these yourself, so renumber them if you insert a note in the middle. The list keeps them in step." />
+    <p class="mt-4 text-muted-foreground">
+      <a href="/markdown/superscript/" class="underline underline-offset-4">Superscript</a> needs raw HTML. If the destination strips
+      it, put the number in square brackets instead, as in <code class="font-mono text-[0.9em]">[1]</code>, a common citation style in
+      technical reports.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="cite-heading">
+    <h2 id="cite-heading" class="font-serif text-3xl tracking-tight">Citing sources in a client document</h2>
+    <p class="mt-4 text-muted-foreground">
+      In audits, assessments and recommendation reports, notes are mostly citations: where a fact came from, so the client
+      can check it. The manual pattern works well with a short <strong>Sources</strong> heading. Each entry says enough to find the
+      source again: who published it, what it is, when, and a <a href="/markdown/links/" class="underline underline-offset-4">link</a> where
+      there is one.
+    </p>
+    <MdExample md={citations} />
+    <p class="mt-4 text-muted-foreground">
+      Internal documents count as sources too: a contract clause, a ticket, a meeting date. Citing them in a
+      <a href="/templates/consulting-report/" class="underline underline-offset-4">consulting report</a> saves the back-and-forth when
+      someone asks where a finding came from.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Footnotes in a PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      A PDF printed from HTML has no page-aware footnote area, so the notes sit where the list is: usually at the end of the
+      document, as endnotes. That's how they'll come out of <a href="/" class="underline underline-offset-4">Markpdf</a>, which prints
+      its preview. For a long report, consider a Sources list at the end of each section instead of one at the very end, so
+      readers don't have to flip pages to check a reference.
+    </p>
+  </section>
+</GuidePage>

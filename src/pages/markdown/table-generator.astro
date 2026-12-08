@@ -1,0 +1,450 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+import { renderMarkdown } from "@/lib/markdown";
+import { generateTable } from "@/lib/md-table.mjs";
+
+// Markdown table generator. The grid, the Markdown output and the preview are
+// all rendered at build time from `initial`, so the page shows a complete
+// example before (or without) JavaScript; the bundled script below takes over
+// with the same generateTable() from src/lib/md-table.mjs.
+
+const SITE = "https://markpdf.dev";
+const canonicalPath = "/markdown/table-generator/";
+
+// Example content only: a generic project plan, no real figures.
+const initial = {
+  header: ["Phase", "Deliverable", "Owner", "Due"],
+  rows: [
+    ["Discovery", "Kickoff notes and scope summary", "Both", "Week 1"],
+    ["Build", "Working staging site", "Us", "Week 4"],
+    ["Review", "One round of changes", "Client", "Week 5"],
+    ["Launch", "Production deploy and handover doc", "Us", "Week 6"],
+  ],
+  align: ["none", "none", "center", "right"],
+};
+const initialMd = generateTable({ ...initial, style: "aligned" });
+const initialHtml = renderMarkdown(initialMd);
+
+const alignOptions = [
+  { value: "none", label: "Default" },
+  { value: "left", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "right", label: "Right" },
+];
+
+const alignExample = `| Default | Left  | Center | Right |
+| ------- | :---- | :----: | ----: |
+| text    | text  |  text  |  text |
+| longer text | longer text | longer text | longer text |`;
+
+const codePipeExample = `| Command       | Does            |
+| ------------- | --------------- |
+| \`a \\| b\`     | pipes a into b  |
+| \`a | b\`       | splits the cell |`;
+
+const btn =
+  "inline-flex items-center h-9 px-3 rounded-md border border-border bg-background text-sm hover:bg-muted/60 transition-colors";
+const cellCls =
+  "block w-full min-w-[8rem] resize-y rounded-md border border-border bg-background px-2 py-1.5 text-sm leading-snug";
+
+const faq = [
+  {
+    q: "How do I convert an Excel or Google Sheets range to a Markdown table?",
+    a: "Select the cells in the spreadsheet, copy them, and paste them into the 'Paste from Excel, Google Sheets or CSV' box on this page. Spreadsheets copy cells as tab-separated text, which the generator splits into rows and columns. The first row becomes the header; set each column's alignment, then copy the Markdown.",
+  },
+  {
+    q: "How do I put a line break inside a Markdown table cell?",
+    a: "A table row has to stay on one line, so a real newline ends the row. Use an HTML <br> tag where the break should be. In this generator, press Enter inside a cell and the output gets the <br> for you. It only works where the renderer allows inline HTML, which GitHub and Markpdf do.",
+  },
+  {
+    q: "Can I merge cells in a Markdown table?",
+    a: "No. GitHub Flavored Markdown tables have no colspan or rowspan, and every row has the same columns as the header. If you need merged cells, write the table in HTML instead, or split it into two simpler tables.",
+  },
+  {
+    q: "How do I edit a Markdown table I already have?",
+    a: "Paste it into the 'Edit an existing Markdown table' box and load it. The generator reads the header, the alignment from the delimiter row and every body row, including escaped pipes and <br> tags, so you can add a column or reorder content in the grid and copy the table back out.",
+  },
+  {
+    q: "Is my table sent anywhere?",
+    a: "No. The grid, the Markdown and the preview are all produced by JavaScript running in your browser tab. Nothing you type or paste is uploaded.",
+  },
+];
+
+const related = [
+  { title: "Markdown Tables", href: "/markdown/tables/", docType: "Markdown" },
+  { title: "Markdown Line Breaks and New Lines", href: "/markdown/line-break/", docType: "Markdown" },
+  { title: "How to Convert Markdown to DOCX (Word)", href: "/guide/markdown-to-docx/", docType: "Guide" },
+  { title: "Markdown Syntax Guide", href: "/markdown/", docType: "Markdown" },
+];
+
+const appLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": `${SITE}${canonicalPath}#app`,
+  name: "Markdown Table Generator",
+  url: `${SITE}${canonicalPath}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any (runs in the browser)",
+  browserRequirements: "Requires JavaScript",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@id": `${SITE}/#organization` },
+};
+---
+
+<GuidePage
+  title="Markdown Table Generator: Paste, Align, Copy | Markpdf"
+  canonicalPath={canonicalPath}
+  current="markdown"
+  docType="Tool"
+  h1="Build a Markdown Table"
+  introText={"Type into the grid below, or paste cells from Excel, Google Sheets or a CSV file, and the generator writes the Markdown table for you: header row, delimiter row and one line per row, with pipes escaped and line breaks inside cells turned into <br>. Pick an alignment for each column, then copy the result into a README, a docs page or a Markpdf document."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Table generator" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section
+    class="mt-10 rounded-2xl border border-border bg-card p-4 md:p-6"
+    aria-labelledby="gen-heading"
+    data-md-table
+    data-initial={JSON.stringify(initial)}
+  >
+    <h2 id="gen-heading" class="font-serif text-2xl tracking-tight">Your table</h2>
+
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <button type="button" class={btn} data-act="add-row">+ Row</button>
+      <button type="button" class={btn} data-act="add-col">+ Column</button>
+      <button type="button" class={btn} data-act="clear">Clear cells</button>
+      <label class="ml-auto inline-flex items-center gap-2 text-sm">
+        <input type="checkbox" data-opt="header" checked />
+        First row is the header
+      </label>
+    </div>
+
+    <div class="mt-4 overflow-x-auto">
+      <table class="border-separate border-spacing-1" data-grid>
+        <thead>
+          <tr>
+            {initial.header.map((_, c) => (
+              <th scope="col" class="text-left font-normal align-bottom">
+                <span class="flex items-center gap-1">
+                  <select aria-label={`Column ${c + 1} alignment`} data-align={c} class="h-8 rounded-md border border-border bg-background px-1 text-xs">
+                    {alignOptions.map((o) => <option value={o.value} selected={initial.align[c] === o.value}>{o.label}</option>)}
+                  </select>
+                  <button type="button" class="h-8 w-8 shrink-0 rounded-md text-muted-foreground hover:bg-muted/60" aria-label={`Remove column ${c + 1}`} data-del-col={c}>×</button>
+                </span>
+              </th>
+            ))}
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {[initial.header, ...initial.rows].map((row, r) => (
+            <tr>
+              {row.map((cell, c) => (
+                <td>
+                  <textarea rows="1" aria-label={r === 0 ? `Header, column ${c + 1}` : `Row ${r}, column ${c + 1}`} data-r={r} data-c={c} class={`${cellCls} ${r === 0 ? "font-semibold" : ""}`}>{cell}</textarea>
+                </td>
+              ))}
+              <td>
+                {r > 0 && <button type="button" class="h-8 w-8 rounded-md text-muted-foreground hover:bg-muted/60" aria-label={`Remove row ${r}`} data-del-row={r}>×</button>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-4 grid gap-3 md:grid-cols-2">
+      <details class="rounded-lg border border-border p-3">
+        <summary class="cursor-pointer text-sm font-medium">Paste from Excel, Google Sheets or CSV</summary>
+        <textarea rows="4" data-paste="cells" aria-label="Cells copied from a spreadsheet, or CSV" placeholder="Copy cells in your spreadsheet, paste here" class="mt-2 w-full rounded-md border border-border bg-background p-2 font-mono text-xs"></textarea>
+        <button type="button" class={`${btn} mt-2`} data-act="load-cells">Fill the grid</button>
+      </details>
+      <details class="rounded-lg border border-border p-3">
+        <summary class="cursor-pointer text-sm font-medium">Edit an existing Markdown table</summary>
+        <textarea rows="4" data-paste="markdown" aria-label="An existing Markdown table" placeholder="| a | b |&#10;|---|---|&#10;| 1 | 2 |" class="mt-2 w-full rounded-md border border-border bg-background p-2 font-mono text-xs"></textarea>
+        <button type="button" class={`${btn} mt-2`} data-act="load-md">Load the table</button>
+      </details>
+    </div>
+    <p class="mt-2 text-sm text-red-600 min-h-[1.25rem]" data-msg role="status"></p>
+
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <h3 class="text-sm font-medium">Markdown</h3>
+      <fieldset class="inline-flex items-center gap-3 text-sm">
+        <legend class="sr-only">Output style</legend>
+        <label class="inline-flex items-center gap-1.5"><input type="radio" name="md-style" value="aligned" checked /> Aligned columns</label>
+        <label class="inline-flex items-center gap-1.5"><input type="radio" name="md-style" value="compact" /> Compact</label>
+      </fieldset>
+      <button type="button" class={`${btn} ml-auto`} data-act="copy">Copy Markdown</button>
+    </div>
+    <textarea readonly rows="7" data-out aria-label="Generated Markdown table" class="mt-2 w-full rounded-lg border border-border bg-muted/40 p-3 font-mono text-[13px] leading-relaxed whitespace-pre overflow-x-auto">{initialMd}</textarea>
+
+    <h3 class="mt-4 text-sm font-medium">Preview</h3>
+    <div class="mt-2 overflow-x-auto rounded-lg border border-border bg-background p-4">
+      <div class="doc-preview text-[15px]" data-preview set:html={initialHtml} />
+    </div>
+  </section>
+
+  <section class="mt-16" aria-labelledby="use-heading">
+    <h2 id="use-heading" class="font-serif text-3xl tracking-tight">Using the generator</h2>
+    <p class="mt-4 text-muted-foreground">
+      The grid starts with a sample project plan so you can see the output; press <strong class="text-foreground">Clear cells</strong> to
+      start from an empty grid of the same size. Each cell is a small text box: Tab moves to the next cell, and Enter inside a
+      cell adds a line break, which the Markdown carries as <code class="font-mono text-[0.9em]">&lt;br&gt;</code>. Use
+      <strong class="text-foreground">+ Row</strong> and <strong class="text-foreground">+ Column</strong> to grow the table, and the ×
+      buttons to drop a row or column. The Markdown and the preview update as you type.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      A Markdown table always has a header row; there's no syntax for a table without one. If your data has no natural headings,
+      untick <strong class="text-foreground">First row is the header</strong>. The generator then writes an empty header row and
+      treats every row in the grid as data. Renderers still draw that empty header, usually as a thin row, so short column labels
+      are normally the better choice.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="align-heading">
+    <h2 id="align-heading" class="font-serif text-3xl tracking-tight">What the alignment options do</h2>
+    <p class="mt-4 text-muted-foreground">
+      Alignment lives in the second line of the table, the delimiter row. A colon on the left of the dashes
+      (<code class="font-mono text-[0.9em]">:---</code>) aligns the column left, a colon on the right
+      (<code class="font-mono text-[0.9em]">---:</code>) aligns it right, and colons on both sides
+      (<code class="font-mono text-[0.9em]">:---:</code>) center it. Plain dashes leave the choice to the renderer's stylesheet,
+      which is left-aligned almost everywhere. Right alignment is the one worth using deliberately: it lines up the digits of
+      prices, hours and other numbers.
+    </p>
+    <MdExample md={alignExample} label="The four alignments, as Markpdf renders them" />
+  </section>
+
+  <section class="mt-16" aria-labelledby="paste-heading">
+    <h2 id="paste-heading" class="font-serif text-3xl tracking-tight">Pasting from a spreadsheet</h2>
+    <p class="mt-4 text-muted-foreground">
+      When you copy a range in Excel or Google Sheets, the clipboard holds the cells as plain text with a tab between columns and a
+      newline between rows. Paste that into the spreadsheet box and press <strong class="text-foreground">Fill the grid</strong>:
+      the first row becomes the header and the alignments reset to default. A cell that itself contains a line break arrives
+      wrapped in quotes, and the generator keeps it as one cell with a <code class="font-mono text-[0.9em]">&lt;br&gt;</code>
+      rather than splitting it into a new row.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      The same box accepts CSV. If the first line contains no tab, the text is split on commas instead, and a comma inside a quoted
+      value stays in its cell. What comes across is text only: number formats, colours, borders and formulas don't exist in
+      Markdown, so you get the values the cells display.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="style-heading">
+    <h2 id="style-heading" class="font-serif text-3xl tracking-tight">Aligned or compact output</h2>
+    <p class="mt-4 text-muted-foreground">
+      Both styles render to exactly the same table. <strong class="text-foreground">Aligned</strong> pads every cell with spaces so
+      the pipes line up, which makes the table readable as plain text in a README or a code review. The cost shows up in version
+      control: lengthen one cell and every line in that column gets re-padded, so a one-word change becomes a diff on every row.
+      <strong class="text-foreground">Compact</strong> writes each cell with a single space either side, so edits stay on the line
+      you changed. Padding counts characters, so columns holding emoji or Chinese, Japanese or Korean text can look slightly
+      off in a monospace editor even though the table is fine.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="limits-heading">
+    <h2 id="limits-heading" class="font-serif text-3xl tracking-tight">What a Markdown table can't hold</h2>
+    <p class="mt-4 text-muted-foreground">
+      Cells take inline content only: text, bold and italics, links, inline code, images. A list, a code block or a second
+      paragraph can't go in a cell; a line starting with a dash just shows the dash. There are no merged cells and no captions, and
+      every row has the header's column count: extra cells are dropped and missing ones are left empty. The
+      <a href="/markdown/tables/" class="underline underline-offset-4">Markdown tables guide</a> covers the syntax and the fixes when
+      a table won't render.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      One escaping case catches people out even with a generator: a pipe inside inline code. Backticks don't protect it, because
+      the table is split into cells before the code span is read. The generator escapes every pipe you type, so this only bites
+      when you hand-edit the output later.
+    </p>
+    <MdExample md={codePipeExample} label="An escaped and an unescaped pipe inside inline code" note="In the second row the unescaped pipe splits the cell, so the backticks end up in two different cells and the row's third cell is dropped." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">The table in a PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      The preview above is rendered by the same Markdown engine <a href="/" class="underline underline-offset-4">Markpdf</a> uses, so
+      a table pasted into a Markpdf document keeps its columns and alignment in the exported PDF, with your brand's font and
+      spacing applied. For a pricing table or milestone plan in a proposal, right-align the money and date columns before you copy.
+    </p>
+  </section>
+  <script type="application/ld+json" set:html={JSON.stringify(appLd).replaceAll("<", "\\u003c")} />
+</GuidePage>
+
+<script>
+  import { generateTable, parseTable, parseDelimited } from "@/lib/md-table.mjs";
+  import { renderMarkdown } from "@/lib/markdown";
+
+  type Align = "none" | "left" | "center" | "right";
+
+  const root = document.querySelector<HTMLElement>("[data-md-table]");
+  if (root) {
+    const init = JSON.parse(root.dataset.initial || "{}");
+    // grid[0] is the header row as typed; it's blanked in the output when the header box is unticked.
+    let grid: string[][] = [init.header, ...init.rows].map((r: string[]) => [...r]);
+    let align: Align[] = [...init.align];
+
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const table = $<HTMLTableElement>("[data-grid]");
+    const out = $<HTMLTextAreaElement>("[data-out]");
+    const preview = $<HTMLElement>("[data-preview]");
+    const msg = $<HTMLElement>("[data-msg]");
+    const headerBox = $<HTMLInputElement>('[data-opt="header"]');
+
+    // Reuse the classes of the server-rendered grid so the rebuilt one looks identical.
+    const cellCls = root.querySelector("textarea[data-r]")?.className.replace(/\s*font-semibold/, "") ?? "";
+    const selCls = root.querySelector("select[data-align]")?.className ?? "";
+    const xCls = "h-8 w-8 shrink-0 rounded-md text-muted-foreground hover:bg-muted/60";
+
+    const cols = () => align.length;
+    const style = () => (root.querySelector<HTMLInputElement>('input[name="md-style"]:checked')?.value === "compact" ? "compact" : "aligned");
+
+    function update() {
+      const useHeader = headerBox.checked;
+      const header = useHeader ? grid[0] : grid[0].map(() => "");
+      const rows = useHeader ? grid.slice(1) : grid;
+      const md = generateTable({ header, rows, align, style: style() });
+      out.value = md;
+      out.rows = Math.min(16, md.split("\n").length + 1);
+      preview.innerHTML = renderMarkdown(md);
+    }
+
+    function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, text?: string) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) n.setAttribute(k, v);
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+
+    function render() {
+      const head = el("thead");
+      const hr = el("tr");
+      align.forEach((a, c) => {
+        const th = el("th", { scope: "col", class: "text-left font-normal align-bottom" });
+        const wrap = el("span", { class: "flex items-center gap-1" });
+        const sel = el("select", { "aria-label": `Column ${c + 1} alignment`, "data-align": String(c), class: selCls });
+        for (const [v, l] of [["none", "Default"], ["left", "Left"], ["center", "Center"], ["right", "Right"]]) {
+          const o = el("option", { value: v }, l);
+          if (v === a) o.setAttribute("selected", "");
+          sel.append(o);
+        }
+        wrap.append(sel, el("button", { type: "button", class: xCls, "aria-label": `Remove column ${c + 1}`, "data-del-col": String(c) }, "×"));
+        th.append(wrap);
+        hr.append(th);
+      });
+      hr.append(el("th"));
+      head.append(hr);
+
+      const body = el("tbody");
+      grid.forEach((row, r) => {
+        const tr = el("tr");
+        row.forEach((cell, c) => {
+          const td = el("td");
+          const ta = el("textarea", {
+            rows: "1",
+            "aria-label": r === 0 ? `Header, column ${c + 1}` : `Row ${r}, column ${c + 1}`,
+            "data-r": String(r),
+            "data-c": String(c),
+            class: `${cellCls}${r === 0 ? " font-semibold" : ""}`,
+          });
+          (ta as HTMLTextAreaElement).value = cell;
+          td.append(ta);
+          tr.append(td);
+        });
+        const last = el("td");
+        if (r > 0) last.append(el("button", { type: "button", class: xCls, "aria-label": `Remove row ${r}`, "data-del-row": String(r) }, "×"));
+        tr.append(last);
+        body.append(tr);
+      });
+      table.replaceChildren(head, body);
+      update();
+    }
+
+    function load(rows: string[][], newAlign?: Align[]) {
+      const n = Math.max(1, ...rows.map((r) => r.length));
+      grid = rows.map((r) => Array.from({ length: n }, (_, i) => r[i] ?? ""));
+      if (grid.length < 2) grid.push(Array(n).fill(""));
+      align = Array.from({ length: n }, (_, i) => newAlign?.[i] ?? "none");
+      render();
+    }
+
+    root.addEventListener("input", (e) => {
+      const t = e.target as HTMLElement;
+      if (t instanceof HTMLTextAreaElement && t.dataset.r !== undefined) {
+        grid[+t.dataset.r][+t.dataset.c!] = t.value;
+        update();
+      }
+    });
+
+    root.addEventListener("change", (e) => {
+      const t = e.target as HTMLElement;
+      if (t instanceof HTMLSelectElement && t.dataset.align !== undefined) align[+t.dataset.align] = t.value as Align;
+      update();
+    });
+
+    root.addEventListener("click", async (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>("button");
+      if (!t) return;
+      msg.textContent = "";
+      if (t.dataset.delRow !== undefined) {
+        grid.splice(+t.dataset.delRow, 1);
+        if (grid.length < 2) grid.push(Array(cols()).fill(""));
+        return render();
+      }
+      if (t.dataset.delCol !== undefined) {
+        if (cols() === 1) return void (msg.textContent = "A table needs at least one column.");
+        const c = +t.dataset.delCol;
+        grid.forEach((r) => r.splice(c, 1));
+        align.splice(c, 1);
+        return render();
+      }
+      switch (t.dataset.act) {
+        case "add-row":
+          grid.push(Array(cols()).fill(""));
+          render();
+          table.querySelector<HTMLTextAreaElement>(`textarea[data-r="${grid.length - 1}"][data-c="0"]`)?.focus();
+          break;
+        case "add-col":
+          grid.forEach((r) => r.push(""));
+          align.push("none");
+          render();
+          break;
+        case "clear":
+          grid = grid.map((r) => r.map(() => ""));
+          render();
+          break;
+        case "load-cells": {
+          const rows = parseDelimited($<HTMLTextAreaElement>('[data-paste="cells"]').value);
+          if (!rows.length) return void (msg.textContent = "Paste some cells first.");
+          load(rows);
+          break;
+        }
+        case "load-md": {
+          const parsed = parseTable($<HTMLTextAreaElement>('[data-paste="markdown"]').value);
+          if (!parsed) return void (msg.textContent = "No table found: it needs a header row followed by a delimiter row like |---|---|.");
+          headerBox.checked = true;
+          load([parsed.header, ...parsed.rows], parsed.align as Align[]);
+          break;
+        }
+        case "copy":
+          try {
+            await navigator.clipboard.writeText(out.value);
+            t.textContent = "Copied";
+          } catch {
+            out.select();
+            t.textContent = "Press Ctrl+C / ⌘C";
+          }
+          setTimeout(() => (t.textContent = "Copy Markdown"), 1800);
+          break;
+      }
+    });
+
+    update();
+  }
+</script>

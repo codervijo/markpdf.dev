@@ -8,7 +8,7 @@ const SITE = "https://markpdf.dev";
 const pageUrl = `${SITE}/markdown/`;
 const title = "Markdown Syntax Guide: Every Element With Examples | Markpdf";
 const description =
-  "Markdown syntax with rendered examples: quotes, line breaks, lists, tables, links, checkboxes, code blocks, comments, and where renderers disagree.";
+  "Markdown syntax with rendered examples: tables, lists, line breaks, links, images, code blocks, callouts, footnotes, plus a table generator.";
 
 const pages = markdownPages();
 
@@ -24,6 +24,15 @@ const quick = {
   "/markdown/strikethrough/": { syntax: "~~struck~~", what: "Strikethrough (GFM)" },
   "/markdown/indent/": { syntax: "indent under a list item", what: "Nested content" },
   "/markdown/code-blocks/": { syntax: "```js … ```", what: "Fenced code block" },
+  "/markdown/callouts/": { syntax: "> [!NOTE]\n> text", what: "Callout / alert box" },
+  "/markdown/headings/": { syntax: "# H1  …  ###### H6", what: "Heading" },
+  "/markdown/images/": { syntax: "![alt](image.png)", what: "Image" },
+  "/markdown/center-text/": { syntax: "<p align=\"center\">…</p>", what: "Centered text (HTML)" },
+  "/markdown/html/": { syntax: "<div>\n\n**md**\n\n</div>", what: "HTML in Markdown" },
+  "/markdown/footnotes/": { syntax: "text[^1]\n[^1]: note", what: "Footnote" },
+  "/markdown/superscript/": { syntax: "x<sup>2</sup>  H<sub>2</sub>O", what: "Superscript / subscript" },
+  "/markdown/definition-lists/": { syntax: "Term\n: Definition", what: "Definition list (extension)" },
+  "/markdown/table-generator/": { syntax: "build it visually", what: "Table generator (tool)" },
 };
 
 const sample = `## Kickoff notes
@@ -163,5 +172,5 @@ const graph = {
       </section>
     </main>
   </div>
-  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  <script type="application/ld+json" set:html={JSON.stringify(graph).replaceAll("<", "\\u003c")} />
 </Layout>

@@ -171,3 +171,12 @@ https://search.google.com/search-console directly.
 - **Action:** `/markdown/` hub (quick reference, rendered sample, CommonMark vs GFM) + 10 pages, ~950–1,250 words each, 4–9 rendered examples incl. failure cases, 5–6 FAQs, TechArticle + FAQPage + BreadcrumbList; every example verified against marked (GFM, Markpdf's renderer) and micromark (CommonMark); linked from header nav, homepage footer, `/guides/`, template/guide page footers; sitemap 22 → 33 URLs.
 - **Result:** TBD — review 28 days after first indexed.
 - **Learning:** TBD.
+
+## 2026-12-08 — v2.C: markdown syntax wave 2 + table generator
+- **Status:** active
+- **Hypothesis:** Same as v2.B, on lower-KD terms (KD 2–23): pages that show the syntax, the real rendered output and the failure cases beat the forum answers and thin tool pages that rank today; the table generator targets a tool query where the top results are small single-purpose sites.
+- **KPI:** indexed count for 9 new `/markdown/` URLs; 28d impressions for: info box / callouts (3.6k), headers (2.4k), table generator (2.4k), image size (1.9k), center text (1.9k), markdown in HTML (1.9k), footnotes (1.6k), superscript (1.3k), definition list (1k). US volumes and KD per PRD v2.C (DataForSEO / Serpstat, 2026-12-07).
+- **Baseline:** 0 — new URLs. Site 1/22 inspected indexed; 28d 5 impressions / 0 clicks (2026-12-07).
+- **Action:** 8 syntax pages (~950–1,500 words, 4–9 rendered examples, 5 FAQs each; GitHub/Pandoc/PHP Markdown Extra claims checked against their docs) + `/markdown/table-generator/` (works without JS: SSR grid, output and preview); sibling links from v2.B pages; sitemap 33 → 42 URLs.
+- **Result:** TBD — review 28 days after first indexed.
+- **Learning:** TBD.

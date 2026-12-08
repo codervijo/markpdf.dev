@@ -1,0 +1,163 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every example below was run through src/lib/markdown.ts (marked, GFM) and
+// micromark (CommonMark) on 2026-12-08. The ^…^ / ~…~ rule is quoted from
+// Pandoc's manual (superscript, subscript extensions); GitHub's use of
+// <sup>/<sub> and of ~ for strikethrough is from docs.github.com.
+
+const htmlTags = `H<sub>2</sub>O is a liquid. 2<sup>10</sup> is 1024.`;
+
+const pandocShorthand = `2^10^ is 1024 and H~2~O is a liquid.`;
+
+const unicode = `Water is H₂O. The room is 20 m². Error rate: 10⁻³.`;
+
+const everyday = `Kickoff on the 3<sup>rd</sup>. Floor area: 120 m<sup>2</sup>.
+CO<sub>2</sub> report attached. See the pricing note.<sup>[1](#notes)</sup>`;
+
+const formatted = `x<sup>**2**</sup> and a footnote<sup>*see below*</sup>`;
+
+const faq = [
+  {
+    q: "How do I write x squared in Markdown?",
+    a: "Write x<sup>2</sup>. Markdown has no superscript syntax of its own, so the HTML tag is the portable way. If HTML isn't allowed where you're posting, type the Unicode character instead: x².",
+  },
+  {
+    q: "Why does H~2~O show a line through the 2?",
+    a: "In GitHub Flavored Markdown renderers a single pair of tildes is strikethrough, the same as a double pair, so ~2~ is struck out rather than lowered. Write H<sub>2</sub>O instead, or H₂O with the Unicode subscript digit.",
+  },
+  {
+    q: "Does GitHub support superscript and subscript?",
+    a: "Yes, through HTML. GitHub's formatting documentation lists <sup></sup> for superscript and <sub></sub> for subscript, with no Markdown shortcut. It lists ~ ~ as strikethrough, so the tilde shorthand some flavors use for subscript doesn't work there.",
+  },
+  {
+    q: "How do I write 1st, 2nd and 3rd with superscript letters?",
+    a: "Wrap the letters: 1<sup>st</sup>, 2<sup>nd</sup>, 3<sup>rd</sup>. Plenty of documents keep ordinals on the baseline (1st), so raise them only if your document's style calls for it.",
+  },
+  {
+    q: "Can I put a link or bold text inside superscript?",
+    a: "Yes. Markdown inside an inline <sup> or <sub> tag is still parsed, so <sup>[1](#notes)</sup> gives a linked footnote number and <sup>**2**</sup> a bold one.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Footnotes and Citations", href: "/markdown/footnotes/", docType: "Markdown" },
+  { title: "Markdown Strikethrough", href: "/markdown/strikethrough/", docType: "Markdown" },
+  { title: "HTML in Markdown", href: "/markdown/html/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Superscript & Subscript: What Works | Markpdf"
+  canonicalPath="/markdown/superscript/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Write Superscript and Subscript in Markdown"
+  introText={"Standard Markdown has no superscript or subscript syntax, so use HTML: x<sup>2</sup> for x² and H<sub>2</sub>O for H₂O. It works wherever raw HTML is allowed, including GitHub and Markpdf. Pandoc also accepts 2^10^ and H~2~O, but don't use that shorthand in GitHub-style Markdown: there a single tilde means strikethrough, so H~2~O comes out with a line through the 2."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Superscript" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="html-heading">
+    <h2 id="html-heading" class="font-serif text-3xl tracking-tight">The HTML tags: sup and sub</h2>
+    <p class="mt-4 text-muted-foreground">
+      <code class="font-mono text-[0.9em]">&lt;sup&gt;</code> raises text and <code class="font-mono text-[0.9em]">&lt;sub&gt;</code> lowers
+      it. They're inline tags, so they sit in the middle of a sentence with nothing special around them, and both CommonMark and
+      GitHub Flavored Markdown pass them straight through.
+    </p>
+    <MdExample md={htmlTags} />
+    <p class="mt-4 text-muted-foreground">
+      Markdown inside the tags still works, because inline HTML doesn't switch off parsing the way a
+      <a href="/markdown/html/" class="underline underline-offset-4">block-level tag</a> does:
+    </p>
+    <MdExample md={formatted} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="shorthand-heading">
+    <h2 id="shorthand-heading" class="font-serif text-3xl tracking-tight">The caret and tilde shorthand</h2>
+    <p class="mt-4 text-muted-foreground">
+      Some flavors add a shorter syntax. Pandoc's manual describes it: surround superscript with carets,
+      <code class="font-mono text-[0.9em]">2^10^</code>, and subscript with single tildes, <code class="font-mono text-[0.9em]">H~2~O</code>.
+      The text in between can't contain spaces unless you escape each one with a backslash, a rule meant to stop ordinary
+      <code class="font-mono text-[0.9em]">~</code> and <code class="font-mono text-[0.9em]">^</code> characters from being read as markup.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      The same text in a GitHub Flavored Markdown renderer, which is what Markpdf uses:
+    </p>
+    <MdExample md={pandocShorthand} note="The carets print as typed, and the 2 in H~2~O is struck through instead of lowered." />
+    <p class="mt-4 text-muted-foreground">
+      The caret is harmless, just untidy. The tilde is the real trap: GFM renderers treat
+      <code class="font-mono text-[0.9em]">~text~</code> as <a href="/markdown/strikethrough/" class="underline underline-offset-4">strikethrough</a>,
+      and GitHub's own docs list single tildes that way. A chemical formula written for Pandoc turns into a deletion mark
+      everywhere else. Use <code class="font-mono text-[0.9em]">&lt;sub&gt;</code> in any file that might be rendered outside Pandoc.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="unicode-heading">
+    <h2 id="unicode-heading" class="font-serif text-3xl tracking-tight">Unicode characters: no markup at all</h2>
+    <p class="mt-4 text-muted-foreground">
+      Unicode has ready-made superscript and subscript characters for the digits and a handful of signs and letters:
+      ² ³ ⁻ ⁿ, ₂ ₃ and so on. They're ordinary text, so they survive anywhere: platforms that strip HTML, plain-text emails,
+      commit messages, spreadsheet cells.
+    </p>
+    <MdExample md={unicode} />
+    <p class="mt-4 text-muted-foreground">
+      The limits: there's no full alphabet, so words like “th” or “note” can't be raised this way. Fonts also draw these
+      characters with their own size and position, which may not match <code class="font-mono text-[0.9em]">&lt;sup&gt;</code>
+      text elsewhere in the document. Use them for the common cases (², ³, ₂) and HTML for the rest.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="uses-heading">
+    <h2 id="uses-heading" class="font-serif text-3xl tracking-tight">Where it comes up in documents</h2>
+    <div class="mt-6 overflow-x-auto rounded-lg border border-border">
+      <table class="w-full text-sm">
+        <thead class="bg-muted/40 text-left">
+          <tr><th class="p-3 font-medium">Use</th><th class="p-3 font-medium">Write</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-border align-top"><td class="p-3">Units: square and cubic metres</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">m&lt;sup&gt;2&lt;/sup&gt;</code> or <code class="font-mono text-[13px]">m²</code></td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">Exponents and scientific notation</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">10&lt;sup&gt;-3&lt;/sup&gt;</code></td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">Chemical formulas</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">CO&lt;sub&gt;2&lt;/sub&gt;</code></td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">Footnote and citation markers</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">&lt;sup&gt;1&lt;/sup&gt;</code></td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">Ordinals, if your style raises them</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">3&lt;sup&gt;rd&lt;/sup&gt;</code></td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">Trademark and registered signs</td><td class="p-3 text-muted-foreground">The characters themselves: ™ ®</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <MdExample md={everyday} note="The linked [1] is a normal Markdown link inside <sup>, the usual way to point at a notes section." />
+    <p class="mt-4 text-muted-foreground">
+      Footnote markers are the most common reason to need superscript in a client document. The
+      <a href="/markdown/footnotes/" class="underline underline-offset-4">footnotes guide</a> shows the full pattern, notes list included,
+      for renderers that don't support <code class="font-mono text-[0.9em]">[^1]</code>.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="math-heading">
+    <h2 id="math-heading" class="font-serif text-3xl tracking-tight">Formulas and math</h2>
+    <p class="mt-4 text-muted-foreground">
+      For anything beyond a single exponent, such as fractions or nested powers, superscript tags get unreadable fast. Some
+      renderers support LaTeX-style math between dollar signs, where <code class="font-mono text-[0.9em]">x^2</code> is the normal syntax.
+      Markpdf's renderer doesn't: <code class="font-mono text-[0.9em]">$x^2$</code> prints exactly as typed, dollar signs included. For
+      formulas in a Markpdf document, keep to <code class="font-mono text-[0.9em]">&lt;sup&gt;</code> and
+      <code class="font-mono text-[0.9em]">&lt;sub&gt;</code>, or show the formula as an image.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Superscript in the exported PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      <a href="/" class="underline underline-offset-4">Markpdf</a> keeps <code class="font-mono text-[0.9em]">&lt;sup&gt;</code> and
+      <code class="font-mono text-[0.9em]">&lt;sub&gt;</code> through its HTML sanitizer, so they print as smaller raised and lowered text,
+      in the same font as the paragraph around them. That's the main reason to prefer the tags over Unicode characters in a
+      branded document: if your brand font lacks a character such as ⁿ, the browser borrows it from another font, and the
+      mismatch is easy to spot on a printed page.
+    </p>
+  </section>
+</GuidePage>

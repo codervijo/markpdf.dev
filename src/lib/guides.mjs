@@ -199,6 +199,96 @@ export const GUIDES = [
     live: true,
   },
   {
+    path: "/markdown/callouts/",
+    title: "Markdown Callouts and Info Boxes",
+    description:
+      "Make a note, tip or warning box in Markdown: GitHub alert syntax, Obsidian callouts, the blockquote fallback, and where each one renders.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/headings/",
+    title: "Markdown Headings",
+    description:
+      "Markdown heading syntax from # to ######, the underline style, heading IDs for links, and why a heading renders as plain text.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/images/",
+    title: "Markdown Images and Image Size",
+    description:
+      "Add an image in Markdown with ![alt](path), set its size with HTML, make it a link, and fix images that show as a broken link.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/center-text/",
+    title: "How to Center Text in Markdown",
+    description:
+      "Markdown has no centering syntax. Center text and images with HTML, what survives on GitHub and in PDFs, and what to use instead.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/html/",
+    title: "HTML in Markdown",
+    description:
+      "Use HTML inside Markdown and Markdown inside HTML blocks: the blank-line rule, which tags work, and why Markdown inside a div isn't rendered.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/footnotes/",
+    title: "Markdown Footnotes and Citations",
+    description:
+      "Add footnotes in Markdown with [^1], where footnotes are supported, numbering and placement, and how to cite sources in a document.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/superscript/",
+    title: "Markdown Superscript and Subscript",
+    description:
+      "Write superscript and subscript in Markdown with <sup> and <sub>, the ^caret^ and ~tilde~ extensions, and Unicode characters.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/definition-lists/",
+    title: "Markdown Definition Lists",
+    description:
+      "Markdown definition list syntax, which renderers support it, and the HTML <dl> and bold-term fallbacks when yours doesn't.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/table-generator/",
+    title: "Markdown Table Generator",
+    description:
+      "Build a Markdown table in the browser: edit cells, set column alignment, paste rows from Excel or Google Sheets, and copy the Markdown.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
     path: "/save-webpage-as-markdown/",
     title: "Save a Webpage as Markdown",
     live: false,

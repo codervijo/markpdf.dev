@@ -102,7 +102,7 @@ const themeScript = `
   ]
 }
     </script>
-    <script type="application/ld+json" set:html={faqLd} />
+    <script type="application/ld+json" set:html={faqLd.replaceAll("<", "\\u003c")} />
     <script is:inline set:html={themeScript} />
     <Analytics />
   </head>

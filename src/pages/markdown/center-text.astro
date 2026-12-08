@@ -1,0 +1,176 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every rendered example below was run through marked (gfm: true), the renderer
+// Markpdf uses, on 2026-12-08. Markpdf's in-app preview additionally runs the
+// HTML through DOMPurify's default HTML profile, which keeps align and style.
+
+const pAlign = `<p align="center">Statement of Work</p>
+
+<p align="center">Prepared for Acme Ltd · December 2026</p>`;
+
+const markdownInside = `<p align="center">**Statement of Work**</p>`;
+
+const markdownInsideFixed = `<p align="center"><strong>Statement of Work</strong><br>Prepared for Acme Ltd</p>`;
+
+const divBlock = `<div align="center">
+
+**Statement of Work**
+
+Prepared for *Acme Ltd*
+
+</div>`;
+
+const divNoBlank = `<div align="center">
+**Statement of Work**
+</div>`;
+
+const styleCenter = `<p style="text-align: center">Centered with CSS</p>`;
+
+const image = `<p align="center">
+  <img src="https://markpdf.dev/favicon.svg" alt="Markpdf logo" width="64">
+</p>`;
+
+const tableColumn = `| Phase  | Weeks | Fee    |
+|--------|:-----:|-------:|
+| Audit  |   1   | $2,000 |
+| Build  |   4   | $9,500 |`;
+
+const faq = [
+  {
+    q: "Is there Markdown syntax for centering text?",
+    a: "No. CommonMark and GitHub Flavored Markdown have no alignment syntax for paragraphs, headings or images. Centering is done with HTML, such as <p align=\"center\">text</p>, in any renderer that allows raw HTML. The one built-in exception is table columns, which can be centered with colons in the delimiter row.",
+  },
+  {
+    q: "How do I center text in a GitHub README?",
+    a: "Wrap it in an element with the align attribute: <p align=\"center\">text</p>, or <div align=\"center\"> with blank lines around Markdown content inside. GitHub removes style attributes from Markdown, so style=\"text-align: center\" has no effect there.",
+  },
+  {
+    q: "How do I center an image in Markdown?",
+    a: "Put an HTML image tag inside a centered paragraph: <p align=\"center\"><img src=\"logo.png\" alt=\"Logo\" width=\"200\"></p>. Markdown's own ![alt](src) image can be centered the same way if you use <div align=\"center\"> with blank lines before and after the image line.",
+  },
+  {
+    q: "Why does my bold text show asterisks inside a centered paragraph?",
+    a: "Markdown isn't processed inside an HTML block that starts on the same line as its content. Either use HTML for the formatting (<strong>, <em>) or switch to a <div> with a blank line after the opening tag and before the closing tag, so the content inside is parsed as Markdown again.",
+  },
+  {
+    q: "Does the <center> tag still work?",
+    a: "<center> is obsolete in current HTML. Browsers still display it centered, but sanitisers and platforms may treat it differently, so prefer align=\"center\" or CSS.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "HTML in Markdown", href: "/markdown/html/", docType: "Markdown" },
+  { title: "Markdown Images and Image Size", href: "/markdown/images/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Center Text and Images: What Works | Markpdf"
+  canonicalPath="/markdown/center-text/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Center Text in Markdown"
+  introText={"Markdown has no syntax for centering. Use HTML instead: <p align=\"center\">Your text</p> centers a paragraph, and an <img> tag inside the same element centers an image. The align attribute works on GitHub, which strips style attributes, so style=\"text-align: center\" only works in renderers that keep inline CSS."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Center text" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="why-heading">
+    <h2 id="why-heading" class="font-serif text-3xl tracking-tight">Why Markdown can't center</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown describes structure, such as headings, lists and emphasis, and leaves the look to a stylesheet. Alignment is
+      layout, so neither CommonMark nor GitHub Flavored Markdown has a symbol for it. What Markdown does allow is raw HTML, and
+      every centering technique below is HTML placed in the Markdown file. That has one consequence: it only works where the
+      destination lets HTML through. Most code hosts, static site generators and Markdown editors do. Comment boxes, chat apps
+      and some wikis often don't.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="align-heading">
+    <h2 id="align-heading" class="font-serif text-3xl tracking-tight">Centering a paragraph</h2>
+    <p class="mt-4 text-muted-foreground">
+      The <code class="font-mono text-[0.9em]">align="center"</code> attribute on a paragraph is the most portable form. It's
+      obsolete in modern HTML, but browsers still honour it, and it's the form you see in centered GitHub README headers
+      because GitHub keeps <code class="font-mono text-[0.9em]">align</code> and removes <code class="font-mono text-[0.9em]">style</code>.
+    </p>
+    <MdExample md={pAlign} />
+    <p class="mt-4 text-muted-foreground">
+      In a renderer that keeps inline CSS, the modern equivalent is <code class="font-mono text-[0.9em]">style="text-align: center"</code>.
+      It renders the same, but it won't survive on GitHub:
+    </p>
+    <MdExample md={styleCenter} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="inside-heading">
+    <h2 id="inside-heading" class="font-serif text-3xl tracking-tight">Markdown inside the centered block</h2>
+    <p class="mt-4 text-muted-foreground">
+      This is where most attempts go wrong. When a line starts with an HTML tag such as <code class="font-mono text-[0.9em]">&lt;p&gt;</code>,
+      everything up to the next blank line is passed through as raw HTML, and Markdown inside it isn't processed. The asterisks
+      stay:
+    </p>
+    <MdExample md={markdownInside} />
+    <p class="mt-4 text-muted-foreground">
+      There are two fixes. Write the formatting in HTML too, using <code class="font-mono text-[0.9em]">&lt;strong&gt;</code>,
+      <code class="font-mono text-[0.9em]">&lt;em&gt;</code> and <code class="font-mono text-[0.9em]">&lt;br&gt;</code>:
+    </p>
+    <MdExample md={markdownInsideFixed} />
+    <p class="mt-4 text-muted-foreground">
+      Or wrap the content in a <code class="font-mono text-[0.9em]">&lt;div&gt;</code> and leave a blank line after the opening
+      tag and before the closing one. The blank line ends the HTML block, so the lines in between are parsed as ordinary Markdown,
+      and the centering still applies because they sit inside the div:
+    </p>
+    <MdExample md={divBlock} />
+    <MdExample md={divNoBlank} label="The same div without the blank lines" note="No blank lines: the whole thing is one HTML block and the asterisks print." />
+    <p class="mt-4 text-muted-foreground">
+      The blank-line rule applies to every HTML block, not only centering. The <a href="/markdown/html/" class="underline underline-offset-4">HTML in Markdown</a>
+      guide covers which tags start a block and how to mix the two.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="image-heading">
+    <h2 id="image-heading" class="font-serif text-3xl tracking-tight">Centering an image</h2>
+    <p class="mt-4 text-muted-foreground">
+      An image centers the same way: put an <code class="font-mono text-[0.9em]">&lt;img&gt;</code> tag inside the centered
+      paragraph. Using the HTML tag also lets you set a width, which Markdown's own image syntax can't (see
+      <a href="/markdown/images/" class="underline underline-offset-4">image size</a>).
+    </p>
+    <MdExample md={image} />
+    <p class="mt-4 text-muted-foreground">
+      To keep the Markdown form, <code class="font-mono text-[0.9em]">![alt](src)</code>, use the div with blank lines from the
+      previous section, with the image line inside it.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="table-heading">
+    <h2 id="table-heading" class="font-serif text-3xl tracking-tight">Centering table columns: the one built-in case</h2>
+    <p class="mt-4 text-muted-foreground">
+      Tables are the exception. In GitHub Flavored Markdown, colons in the delimiter row set each column's alignment:
+      <code class="font-mono text-[0.9em]">:---:</code> centers, <code class="font-mono text-[0.9em]">---:</code> aligns right.
+      No HTML is needed, and it works wherever tables do.
+    </p>
+    <MdExample md={tableColumn} />
+    <p class="mt-4 text-muted-foreground">
+      The <a href="/markdown/tables/" class="underline underline-offset-4">tables guide</a> covers alignment and the other cell rules.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Centered title blocks in a PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      The place centering earns its keep is a document's opening: a proposal title, the client's name and a date, centered
+      above the first section. <a href="/" class="underline underline-offset-4">Markpdf</a> keeps both <code class="font-mono text-[0.9em]">align</code>
+      and <code class="font-mono text-[0.9em]">style</code>, so either form from this page prints as shown. A useful pattern
+      is the <code class="font-mono text-[0.9em]">&lt;div align="center"&gt;</code> block with ordinary Markdown inside: the
+      title stays a real heading, so it gets the document's heading typeface. Keep centering to that opening block. Centered body
+      paragraphs are harder to read in a multi-page document, and a ragged left edge makes a contract or scope look less
+      precise.
+    </p>
+  </section>
+</GuidePage>

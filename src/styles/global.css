@@ -227,6 +227,8 @@
   .doc-preview ul > li:has(> input[type="checkbox"]),
   .doc-preview ul > li:has(> p > input[type="checkbox"]) { list-style: none; margin-left: -1.25em; }
   .doc-preview del { color: #64748b; }
+  .doc-preview dt { font-weight: 600; margin-top: 0.75em; }
+  .doc-preview dd { margin-left: 1.5em; }
   .doc-preview th { font-weight: 600; color: var(--ink); background: #f8fafc; }
   .doc-preview hr { border: 0; border-top: 1px solid #e2e8f0; margin: 2em 0; }
 
@@ -259,5 +261,8 @@
     position: absolute !important; left: 0; top: 0; width: 100%;
     box-shadow: none !important; border: 0 !important;
   }
+  /* Keep code panels, table shading and brand-colour fills in the PDF without
+     the user ticking "Background graphics" in the print dialog. */
+  .print-root, .print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .no-print { display: none !important; }
 }

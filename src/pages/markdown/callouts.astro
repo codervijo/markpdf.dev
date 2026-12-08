@@ -1,0 +1,219 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every rendered example below was run through marked (gfm: true), the renderer
+// Markpdf uses, on 2026-12-08. GitHub alert and Obsidian callout behaviour is
+// from docs.github.com ("Basic writing and formatting syntax") and
+// help.obsidian.md ("Callouts"), checked the same day; neither is rendered here.
+
+const githubAlert = `> [!NOTE]
+> Prices exclude VAT.
+
+> [!WARNING]
+> The deposit is non-refundable once work starts.`;
+
+const githubTypes = `> [!NOTE]
+> Context the reader should keep in mind.
+
+> [!TIP]
+> Optional advice that makes something easier.
+
+> [!IMPORTANT]
+> Information needed to reach the goal.
+
+> [!WARNING]
+> Needs attention now to avoid a problem.
+
+> [!CAUTION]
+> The risks or bad outcomes of an action.`;
+
+const obsidian = `> [!tip] Before you send the proposal
+> Check the day rate against the calculator.
+
+> [!faq]- Why is the deposit 30%?
+> It covers the discovery phase.`;
+
+const portable = `> **Note:** Prices exclude VAT.
+
+> **Warning:** The deposit is non-refundable
+> once work starts.`;
+
+const portableLabel = `> ⚠️ **Warning**\\
+> The deposit is non-refundable once work starts.`;
+
+const htmlBox = `<div style="border-left: 4px solid #d97706; background: #fffbeb; padding: 0.75em 1em">
+
+**Warning:** The deposit is non-refundable once work starts.
+
+</div>`;
+
+const htmlNoBlank = `<div style="border-left: 4px solid #d97706; padding: 0.75em 1em">
+**Warning:** no blank lines, so this stays literal.
+</div>`;
+
+const brokenMarker = `> [!NOTE] Prices exclude VAT.
+
+>[!WARNING]
+> Missing space after the >.`;
+
+const faq = [
+  {
+    q: "How do I make a note or warning box in Markdown?",
+    a: "Standard Markdown has no box syntax. On GitHub, write a blockquote whose first line is [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] or [!CAUTION]. In Obsidian, use the same blockquote form with any of its callout types. Everywhere else, a blockquote that starts with a bold label such as **Warning:** is the version that reads correctly in every renderer.",
+  },
+  {
+    q: "Why does [!NOTE] show up as text instead of a box?",
+    a: "The renderer doesn't support GitHub alerts. It treats the line as an ordinary blockquote and prints [!NOTE] literally. This happens in most static site generators, Markdown libraries and PDF converters unless an alerts plugin is installed, so check what the destination supports before relying on the syntax.",
+  },
+  {
+    q: "Can I use a custom title or make a callout collapsible?",
+    a: "In Obsidian, yes: text after the type replaces the default title, and a + or - right after the type makes the callout foldable, expanded or collapsed by default. GitHub's alerts have five fixed types and no title or folding option. For a collapsible section that works on GitHub too, use an HTML <details> element with a <summary>.",
+  },
+  {
+    q: "Are GitHub alerts and Obsidian callouts the same syntax?",
+    a: "They share the > [!TYPE] shape, so a GitHub alert usually displays in Obsidian. The reverse often fails: Obsidian accepts many more types plus titles and folding, and GitHub's documentation lists only five types. Stick to NOTE, TIP, IMPORTANT, WARNING and CAUTION with no title if a file has to work in both.",
+  },
+  {
+    q: "Can a callout contain lists or code?",
+    a: "Yes. Everything inside a callout is blockquote content, so lists, code blocks and links work as long as every line keeps its > prefix. A line without > ends the quote and, with it, the box.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Quotes and Blockquotes", href: "/markdown/quotes/", docType: "Markdown" },
+  { title: "HTML in Markdown", href: "/markdown/html/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Callouts: Note, Tip and Warning Boxes | Markpdf"
+  canonicalPath="/markdown/callouts/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Make Info Boxes and Callouts in Markdown"
+  introText={"Markdown itself has no info box. GitHub adds one through alerts: a blockquote whose first line is > [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING] or > [!CAUTION]. Obsidian uses the same shape for its callouts and adds titles and folding. Anywhere else, the [!NOTE] line prints as plain text, so a blockquote that starts with a bold label is the portable choice."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Callouts" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="github-heading">
+    <h2 id="github-heading" class="font-serif text-3xl tracking-tight">GitHub alerts</h2>
+    <p class="mt-4 text-muted-foreground">
+      GitHub's documentation calls these <em>alerts</em> and describes them as an extension of blockquote syntax. The type goes
+      on its own line, <code class="font-mono text-[0.9em]">&gt; [!NOTE]</code>, and the content follows on ordinary quoted lines.
+      There are exactly five types, each with its own colour and icon on GitHub:
+    </p>
+    <ul class="mt-4 list-disc pl-6 space-y-1 text-muted-foreground">
+      <li><strong class="text-foreground">NOTE</strong>: context worth knowing even when skimming.</li>
+      <li><strong class="text-foreground">TIP</strong>: optional advice for doing something better or more easily.</li>
+      <li><strong class="text-foreground">IMPORTANT</strong>: information the reader needs to reach their goal.</li>
+      <li><strong class="text-foreground">WARNING</strong>: something that needs attention now to avoid a problem.</li>
+      <li><strong class="text-foreground">CAUTION</strong>: the risks or negative outcomes of an action.</li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      GitHub's docs also say alerts can't be nested inside other elements, and advise against stacking several in a row. Use
+      them sparingly: five warnings on one page train readers to skip all of them.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      The right-hand pane below is what a renderer <em>without</em> alert support produces, which is what Markpdf and most
+      Markdown libraries do. The box becomes a quote, and the marker is printed:
+    </p>
+    <MdExample
+      md={githubAlert}
+      note="On GitHub these two blocks become colour-coded boxes with an icon and a “Note” or “Warning” title. Here, without alert support, they're plain blockquotes with [!NOTE] and [!WARNING] printed at the start."
+    />
+  </section>
+
+  <section class="mt-16" aria-labelledby="types-heading">
+    <h2 id="types-heading" class="font-serif text-3xl tracking-tight">All five types in one file</h2>
+    <p class="mt-4 text-muted-foreground">
+      Each alert needs its own blockquote, so leave a blank line between them. Without it, the next marker becomes a line inside
+      the previous alert. The type is written in capitals in GitHub's documentation, so use capitals.
+    </p>
+    <MdExample md={githubTypes} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="obsidian-heading">
+    <h2 id="obsidian-heading" class="font-serif text-3xl tracking-tight">Obsidian callouts: titles and folding</h2>
+    <p class="mt-4 text-muted-foreground">
+      Obsidian uses the same <code class="font-mono text-[0.9em]">&gt; [!type]</code> line and adds two things. Text after the type
+      replaces the default title, which is otherwise the type name. A <code class="font-mono text-[0.9em]">+</code> or
+      <code class="font-mono text-[0.9em]">-</code> straight after the type makes the callout foldable: plus starts it expanded,
+      minus starts it collapsed. Obsidian has far more types than GitHub, and according to its help pages any type it doesn't
+      recognise falls back to <code class="font-mono text-[0.9em]">note</code>.
+    </p>
+    <MdExample
+      md={obsidian}
+      note="In Obsidian: a tip box titled “Before you send the proposal”, then a collapsed FAQ box. Outside Obsidian, the titles, fold markers and types all print as text."
+    />
+    <p class="mt-4 text-muted-foreground">
+      The difference matters when one file is read in both places. A titled or folded Obsidian callout pasted into a GitHub
+      README shows its marker line literally. A plain GitHub alert reads fine in Obsidian.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="broken-heading">
+    <h2 id="broken-heading" class="font-serif text-3xl tracking-tight">When the alert doesn't turn into a box</h2>
+    <p class="mt-4 text-muted-foreground">
+      If the destination supports alerts but you still get a plain quote, check the marker line. On GitHub the type sits alone
+      on the first line of the quote, with the content on the next one. Putting the content on the same line as
+      <code class="font-mono text-[0.9em]">[!NOTE]</code> is the usual mistake. The second block below also drops the space
+      after <code class="font-mono text-[0.9em]">&gt;</code>. Markdown accepts that as a blockquote, but keep the space to match
+      the documented form.
+    </p>
+    <MdExample md={brokenMarker} />
+    <p class="mt-4 text-muted-foreground">
+      The other cause is simpler: the renderer has no alert support. That includes many static site generators and most
+      Markdown-to-PDF tools unless a plugin is added. If you don't control the renderer, use the portable version below.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="portable-heading">
+    <h2 id="portable-heading" class="font-serif text-3xl tracking-tight">A callout that works in every renderer</h2>
+    <p class="mt-4 text-muted-foreground">
+      A blockquote with a bold label at the start is plain CommonMark. It has no icon or colour of its own, but it reads as a
+      note in a GitHub README, an email, a wiki or a PDF, and it can't break.
+    </p>
+    <MdExample md={portable} />
+    <p class="mt-4 text-muted-foreground">
+      To put the label on its own line, end it with a backslash so the next line starts fresh (see
+      <a href="/markdown/line-break/" class="underline underline-offset-4">line breaks</a>). An emoji in front works as an icon
+      wherever the font has it.
+    </p>
+    <MdExample md={portableLabel} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="html-heading">
+    <h2 id="html-heading" class="font-serif text-3xl tracking-tight">A coloured box with HTML</h2>
+    <p class="mt-4 text-muted-foreground">
+      Where raw HTML is allowed, a <code class="font-mono text-[0.9em]">&lt;div&gt;</code> with inline styles gives you a real
+      box. Leave a blank line after the opening tag and before the closing one, or the Markdown inside won't be processed. The
+      <a href="/markdown/html/" class="underline underline-offset-4">HTML in Markdown</a> guide explains that rule.
+    </p>
+    <MdExample md={htmlBox} />
+    <MdExample md={htmlNoBlank} label="Without the blank lines" />
+    <p class="mt-4 text-muted-foreground">
+      GitHub strips <code class="font-mono text-[0.9em]">style</code> attributes from Markdown, so this one is for documents you
+      render yourself, such as a site, an internal tool or a PDF.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Callouts in a client PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      <a href="/" class="underline underline-offset-4">Markpdf</a> doesn't read the <code class="font-mono text-[0.9em]">[!NOTE]</code>
+      syntax, so a GitHub alert pasted into a proposal comes out as a quote with the marker printed. Use the bold-label
+      blockquote instead. It prints with a rule down the left side in your brand colour, which reads as a callout without any
+      extra syntax. For the one box in a proposal that must not be missed, such as payment terms or a deposit condition, the
+      HTML version adds a coloured border. Markpdf asks the browser to keep background colours when it prints, but if you
+      export the same HTML from somewhere else, browsers often drop backgrounds unless background graphics are switched on in
+      the print dialog. A border always prints, so don't rely on the background alone.
+    </p>
+  </section>
+</GuidePage>

@@ -62,3 +62,7 @@ to surface "last AI prompt" per project. Keep entries append-only.
 ## 2026-12-08 — v2.B markdown syntax hub + 10 pages
 > "start v2.B"
 > → SERP checks (DataForSEO) for 10 queries; shared kit (`MdExample` renders with `src/lib/markdown.ts`, registry `hub: "markdown"`, `/markdown/` hub, nav/footer); 3 parallel forks wrote the pages, integrated + audited centrally; product CSS fixes (table alignment, task lists).
+
+## 2026-12-08 — v2.C markdown syntax wave 2 + table generator
+> "start v2.C"
+> → registry + hub rows first; 3 forks (D: callouts/headings/images/center-text, E: html/footnotes/superscript/definition-lists, F: table generator + `md-table.mjs` + tests), each with live SERP checks; integrated + audited; fixes: GuidePage extraGraph merge, dl styles, print backgrounds, og.py H1 detection, JSON-LD `<` escaping.

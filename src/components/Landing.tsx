@@ -233,6 +233,7 @@ export function Landing() {
               <li><a href="/markdown/strikethrough/" className="hover:text-foreground">Strikethrough</a></li>
               <li><a href="/markdown/indent/" className="hover:text-foreground">Indenting</a></li>
               <li><a href="/markdown/comments/" className="hover:text-foreground">Comments</a></li>
+              <li><a href="/markdown/table-generator/" className="hover:text-foreground">Table generator</a></li>
               <li><a href="/markdown/" className="hover:text-foreground">Markdown syntax guide</a></li>
             </ul>
           </div>
