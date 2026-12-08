@@ -1,0 +1,230 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MarkpdfCta from "@/components/MarkpdfCta.astro";
+
+// Every flag and behaviour on this page comes from the Pandoc User's Guide
+// (pandoc.org/MANUAL.html), read 2026-12-08: sections -s/--standalone,
+// --template, -V, Extension: tex_math_dollars, Extension: raw_tex,
+// Extension: raw_attribute, Variables for LaTeX, Citations, Creating a PDF.
+// Pandoc was not run for this page. The two compile errors are the ones
+// verified on pandoc 3.11 for /guide/pandoc-markdown-to-pdf/.
+
+const code = (s) => s;
+
+const cmdStandalone = code(`pandoc report.md -s -o report.tex`);
+const cmdFragment = code(`pandoc report.md -o report-body.tex`);
+const cmdExplicit = code(`pandoc -f markdown -t latex report.md -s -o report.tex`);
+const cmdReverse = code(`pandoc -f latex -t markdown paper.tex -o paper.md`);
+const cmdCite = code(`pandoc paper.md -s --citeproc --bibliography refs.bib -o paper.tex`);
+const cmdTemplate = code(`pandoc report.md --template mytemplate.latex -o report.tex`);
+const cmdDebug = code(`pandoc report.md -s -o report.tex
+pdflatex report.tex`);
+
+const mathMd = code(`The error falls as $1/\\sqrt{n}$ when the sample grows.
+
+$$
+\\sigma^2 = \\frac{1}{n}\\sum_{i=1}^{n}(x_i - \\mu)^2
+$$`);
+
+const moneyMd = code(`The audit costs $5,000 to $8,000 depending on scope.`);
+
+const rawInline = code(`This result was proved in \\cite{jones.1967}.`);
+
+const rawEnv = code(`\\begin{center}
+**Draft — not for circulation**
+\\end{center}`);
+
+const rawFenced = code("```{=latex}\n\\begin{center}\n\\textbf{Draft — not for circulation}\n\\end{center}\n```");
+
+const yamlMeta = code(`---
+title: Security assessment
+author: Ana Ruiz
+date: 2026-12-08
+documentclass: article
+geometry:
+- margin=1in
+header-includes: |
+  \\usepackage{siunitx}
+---`);
+
+const faq = [
+  {
+    q: "How do I convert Markdown to LaTeX with Pandoc?",
+    a: "Run pandoc input.md -s -o output.tex. Pandoc picks LaTeX output from the .tex extension, and -s makes it a complete document with a preamble. Leave -s out to get only the body, for pasting or \\input into a document you already have.",
+  },
+  {
+    q: "Why does my .tex file have no \\documentclass or preamble?",
+    a: "You ran Pandoc without -s (--standalone). Without it Pandoc writes a fragment: the converted body and nothing else. Add -s, or use --template, which implies it.",
+  },
+  {
+    q: "Can I write LaTeX commands inside a Markdown file?",
+    a: "Yes, with Pandoc's Markdown. Inline commands such as \\cite{key} pass through unchanged to LaTeX output, and anything between \\begin{...} and \\end{...} is treated as raw LaTeX. The catch: inline LaTeX is ignored when the same file is converted to formats other than LaTeX, ConTeXt, Markdown or Org, so it disappears from HTML or Word output.",
+  },
+  {
+    q: "Why didn't my dollar amounts turn into math?",
+    a: "By design. Pandoc only treats $...$ as math when the opening $ has a non-space character right after it and the closing $ has a non-space character right before it and no digit after it. So \"$5,000 to $8,000\" stays as text. To force a literal $ inside something that would parse as math, escape it as \\$.",
+  },
+  {
+    q: "How do I add a LaTeX package to Pandoc's output?",
+    a: "Put it in header-includes in the YAML block at the top of the Markdown file (for example \\usepackage{siunitx}), or pass a file with -H/--include-in-header. Both end up in the preamble of the default LaTeX template.",
+  },
+  {
+    q: "Can Pandoc convert LaTeX back to Markdown?",
+    a: "Yes: pandoc -f latex -t markdown paper.tex -o paper.md. LaTeX is one of Pandoc's input formats. Custom macros and complex environments may not have a Markdown equivalent, so check the output.",
+  },
+];
+
+const related = [
+  { title: "Pandoc Templates", href: "/guide/pandoc-templates/", docType: "Guide" },
+  { title: "Pandoc Markdown to PDF", href: "/guide/pandoc-markdown-to-pdf/", docType: "Guide" },
+  { title: "Markdown to DOCX (Word)", href: "/guide/markdown-to-docx/", docType: "Guide" },
+];
+---
+
+<GuidePage
+  title="Pandoc LaTeX: Convert Markdown to a .tex File | Markpdf"
+  canonicalPath="/guide/markdown-to-latex/"
+  docType="Guide"
+  h1="How to Convert Markdown to LaTeX with Pandoc"
+  introText={"Run pandoc input.md -s -o output.tex. Pandoc reads the Markdown, sees the .tex extension and writes LaTeX; the -s flag wraps it in a complete document with a preamble, and leaving -s out gives you just the body to drop into a document you already have. Math written as $...$ passes straight through, and so do LaTeX commands written directly in the Markdown."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Guides", href: "/guides/" },
+    { name: "Markdown to LaTeX" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="modes-heading">
+    <h2 id="modes-heading" class="font-serif text-3xl tracking-tight">A full document or a fragment</h2>
+    <p class="mt-4 text-muted-foreground">
+      The one flag that changes the shape of the output is <code class="font-mono text-[0.9em]">-s</code> (<code class="font-mono text-[0.9em]">--standalone</code>).
+      With it, Pandoc fills its default LaTeX template: document class, packages, title block, then your text. Without it,
+      you get only the converted body.
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdStandalone}</code></pre>
+    <pre class="mt-3 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdFragment}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Use the standalone form when the Markdown is the whole document. Use the fragment when you're writing a chapter or a
+      section in Markdown and the main <code class="font-mono text-[0.9em]">.tex</code> file pulls it in with
+      <code class="font-mono text-[0.9em]">\input</code>; a second preamble there would break the build.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc guesses both formats from the file extensions. If the input isn't a <code class="font-mono text-[0.9em]">.md</code> file, or
+      you're writing to standard output, name them explicitly:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdExplicit}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Without a <code class="font-mono text-[0.9em]">-t</code> and with no output file, Pandoc defaults to HTML, which surprises people
+      piping the result into another command.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="math-heading">
+    <h2 id="math-heading" class="font-serif text-3xl tracking-tight">Math passes straight through</h2>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc's Markdown treats text between single dollar signs as inline TeX math and text between double dollar signs as
+      display math. In LaTeX output it appears verbatim, wrapped in <code class="font-mono text-[0.9em]">\(...\)</code> for inline math and
+      <code class="font-mono text-[0.9em]">\[...\]</code> for display math, so anything LaTeX can typeset works.
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{mathMd}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Two rules decide what counts as math. The opening <code class="font-mono text-[0.9em]">$</code> needs a non-space character directly to
+      its right; the closing <code class="font-mono text-[0.9em]">$</code> needs a non-space character directly to its left and must not be
+      followed by a digit. For display math, there can't be a blank line between the opening and closing
+      <code class="font-mono text-[0.9em]">$$</code>.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      Those rules are what keep prices safe. In a proposal or a statement of work this line stays plain text, because the
+      second <code class="font-mono text-[0.9em]">$</code> has a space before it:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{moneyMd}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      If some other pair of dollar signs does get read as math, backslash-escape them (<code class="font-mono text-[0.9em]">\$</code>) and
+      they're treated as literal characters.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="raw-heading">
+    <h2 id="raw-heading" class="font-serif text-3xl tracking-tight">Writing LaTeX inside the Markdown</h2>
+    <p class="mt-4 text-muted-foreground">
+      When Markdown runs out, write LaTeX. Pandoc's <code class="font-mono text-[0.9em]">raw_tex</code> extension, on by default, passes inline
+      commands through unchanged:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{rawInline}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Environments work too, with one trap: everything between <code class="font-mono text-[0.9em]">\begin</code> and
+      <code class="font-mono text-[0.9em]">\end</code> is read as raw LaTeX, not as Markdown. In this block the asterisks reach LaTeX as
+      literal asterisks instead of becoming bold:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{rawEnv}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Inside a LaTeX environment, write LaTeX (<code class="font-mono text-[0.9em]">\textbf{"{...}"}</code>). For larger blocks, the
+      <code class="font-mono text-[0.9em]">raw_attribute</code> extension makes the intent explicit with a fenced block marked
+      <code class="font-mono text-[0.9em]">{"{=latex}"}</code>:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{rawFenced}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      <strong>Where this goes wrong:</strong> raw LaTeX only survives in LaTeX-family output. Pandoc ignores inline LaTeX when it writes
+      formats other than LaTeX, ConTeXt, Markdown and Org, so if the same file also goes to HTML or
+      <a href="/guide/markdown-to-docx/" class="underline underline-offset-4">Word</a>, every <code class="font-mono text-[0.9em]">\cite</code> and
+      <code class="font-mono text-[0.9em]">\newpage</code> silently drops out. A <code class="font-mono text-[0.9em]">{"{=latex}"}</code> block at least
+      says, in the source, which output it was written for.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="meta-heading">
+    <h2 id="meta-heading" class="font-serif text-3xl tracking-tight">Title, document class and packages</h2>
+    <p class="mt-4 text-muted-foreground">
+      In standalone mode, a YAML block at the top of the Markdown file feeds the template. <code class="font-mono text-[0.9em]">title</code>,
+      <code class="font-mono text-[0.9em]">author</code> and <code class="font-mono text-[0.9em]">date</code> build the title block;
+      <code class="font-mono text-[0.9em]">documentclass</code>, <code class="font-mono text-[0.9em]">geometry</code> and
+      <code class="font-mono text-[0.9em]">classoption</code> are the LaTeX variables Pandoc documents for layout; and
+      <code class="font-mono text-[0.9em]">header-includes</code> adds lines to the preamble.
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{yamlMeta}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      The same variables can be set on the command line with <code class="font-mono text-[0.9em]">-V</code>, for example
+      <code class="font-mono text-[0.9em]">-V documentclass=report</code>. For anything beyond variables (a different title page, your own
+      macros in every document), copy Pandoc's default template and edit it; the <a href="/guide/pandoc-templates/" class="underline underline-offset-4">Pandoc templates guide</a>
+      covers how, then use it with:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdTemplate}</code></pre>
+  </section>
+
+  <section class="mt-16" aria-labelledby="cite-heading">
+    <h2 id="cite-heading" class="font-serif text-3xl tracking-tight">Citations and a bibliography</h2>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc can build citations and the reference list itself. Give it a bibliography file and the
+      <code class="font-mono text-[0.9em]">--citeproc</code> option:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdCite}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      It reads BibLaTeX (<code class="font-mono text-[0.9em]">.bib</code>), BibTeX (<code class="font-mono text-[0.9em]">.bibtex</code>), CSL JSON,
+      CSL YAML and RIS. A <code class="font-mono text-[0.9em]">.bib</code> file is read as BibLaTeX; rename it to
+      <code class="font-mono text-[0.9em]">.bibtex</code> to force BibTeX parsing. The bibliography can also be named in the YAML block
+      under <code class="font-mono text-[0.9em]">bibliography:</code> instead of on the command line.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="compile-heading">
+    <h2 id="compile-heading" class="font-serif text-3xl tracking-tight">When the .tex won't compile</h2>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc's manual suggests exactly this route for debugging PDFs: instead of going straight to
+      <code class="font-mono text-[0.9em]">-o report.pdf</code>, write the LaTeX and compile it yourself, so the error points at a line you can read.
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdDebug}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      The two errors people hit most are the ones covered in the <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">Pandoc Markdown to PDF guide</a>:
+      <code class="font-mono text-[0.9em]">Unicode character … not set up for use with LaTeX</code>, which means pdflatex can't typeset a
+      character such as ✓ and you should compile with xelatex or lualatex, and a <code class="font-mono text-[0.9em]">fontspec</code> error when
+      a <code class="font-mono text-[0.9em]">mainfont</code> you named isn't installed on the machine doing the compiling.
+    </p>
+  </section>
+
+  <MarkpdfCta heading="If the LaTeX was only a route to a PDF">
+    Plenty of people convert to LaTeX because it's the way to a good-looking PDF, then spend the afternoon on preamble
+    packages. For proposals, scopes of work and reports, <a href="/" class="underline underline-offset-4 hover:text-foreground">Markpdf</a>
+    goes from Markdown to a branded PDF directly, with your logo and colours and no TeX install.
+  </MarkpdfCta>
+</GuidePage>

@@ -198,3 +198,12 @@ https://search.google.com/search-console directly.
 - **Action:** 3 guides (~1,250–1,850 words, HowTo for browser print, 5–6 FAQs; claims sourced to RFC 2557, Microsoft, Google and Chromium docs); `/save-webpage-as-pdf/` gains a saved-file section linking them (updated 2026-12-08); sitemap 46 → 49 URLs.
 - **Result:** TBD — review 28 days after first indexed.
 - **Learning:** TBD.
+
+## 2026-12-08 — v2.F: format conversion guides
+- **Status:** active
+- **Hypothesis:** Conversion queries with very low KD (2–21) are owned by converter widgets and forum threads; local, private, verified how-tos (with the failure cases) can take the how-to share, and Pandoc pages pair with the existing Pandoc PDF guide to make the site a Pandoc reference cluster.
+- **KPI:** indexed count for 5 new URLs; 28d impressions for: pandoc latex (1.9k), markdown to latex (720), md to html (720), convert markdown to html (390), convert html to markdown (480), html to md converter (390), word to markdown (1k), pandoc templates (590). US volumes: PRD v2.F + Serpstat KD check 2026-12-08.
+- **Baseline:** 0 — new URLs. Site 1/22 inspected indexed; 28d 5 impressions / 0 clicks (2026-12-07).
+- **Action:** 5 guides (~1,200–1,600 words, 5–6 FAQs, HowTo where step-by-step); marked/micromark output shown from real runs, Pandoc flags/template syntax from pandoc.org/MANUAL.html (2026-12-08, not run); cross-linked with the Pandoc PDF and Markdown→DOCX guides; sitemap 49 → 54 URLs.
+- **Result:** TBD — review 28 days after first indexed.
+- **Learning:** TBD.

@@ -74,3 +74,7 @@ to surface "last AI prompt" per project. Keep entries append-only.
 ## 2026-12-08 — v2.E HTML / webpage → PDF cluster
 > "start v2.E" / "docs-only is fine, continue"
 > → first fork launch denied by the permission classifier (briefs asked forks to download and run headless Chrome / WeasyPrint); relaunched with official-doc-sourced flags only, operator approved. Forks I (html-to-pdf) and J (mhtml, htm); hub section on `/save-webpage-as-pdf/`; no local-file claim for the extension.
+
+## 2026-12-08 — v2.F format conversion guides
+> "start v2.F" / "are we pushing our chrome extension enough and not too much? also, are all pages thick useful per our custom seo skills?"
+> → Serpstat KD check for markdown ↔ HTML (low: 3–19); forks K (md↔html) and L (latex, pandoc templates, word→md). Audit answer: extension on 4 webpage-intent pages only, identical UTMs (no per-page attribution), not in nav/footer; all 54 pages pass the mechanical thickness bar.

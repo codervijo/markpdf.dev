@@ -1,0 +1,189 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MarkpdfCta from "@/components/MarkpdfCta.astro";
+
+// Sources, read 2026-12-08 (no converter was run for this page):
+// - Pandoc User's Guide, pandoc.org/MANUAL.html: --extract-media,
+//   --track-changes, --wrap, -t gfm, Extension: styles / docx custom styles
+//   (Input), Extension: pipe_tables, Extension: citations (docx).
+// - Google Docs: support.google.com/docs/answer/12014036 (Download → Markdown)
+//   and support.google.com/docs/answer/6055139 (.docx can be converted to Docs).
+// - MarkItDown: github.com/microsoft/markitdown README (CLI form, purpose).
+
+const howToSteps = [
+  { name: "Install Pandoc", text: "Pandoc is free and runs on Windows, macOS and Linux. Nothing else is needed for Word to Markdown; LaTeX is only for PDF output." },
+  { name: "Run the conversion", text: "From the folder holding the document: pandoc report.docx -t gfm --wrap=none --extract-media=media -o report.md" },
+  { name: "Check the images", text: "Pandoc copies the document's images into the media folder and points the Markdown at them. Keep that folder next to report.md." },
+  { name: "Decide on tracked changes", text: "By default Pandoc accepts all tracked insertions and deletions and drops comments. Use --track-changes=reject to get the text before the changes, or all to keep everything marked up." },
+  { name: "Clean up", text: "Look for headings that came out as bold paragraphs, tables that didn't convert to simple pipe tables, and formatting Markdown has no syntax for, such as colours and fonts." },
+];
+
+const cmdBasic = `pandoc report.docx -t gfm --wrap=none --extract-media=media -o report.md`;
+const cmdLoop = `for f in *.docx; do
+  pandoc "$f" -t gfm --wrap=none --extract-media="media/\${f%.docx}" -o "\${f%.docx}.md"
+done`;
+const cmdStyles = `pandoc report.docx -f docx+styles -t markdown -o report.md`;
+const cmdMarkitdown = `markitdown report.docx -o report.md`;
+
+const keeps = [
+  { what: "Headings", note: "From Word's Heading styles. Text that's only been made big and bold has no heading style to read, so expect it as a bold paragraph." },
+  { what: "Bold, italic, links", note: "Converted directly." },
+  { what: "Bulleted and numbered lists", note: "Converted to Markdown list syntax." },
+  { what: "Images", note: "Only if you add --extract-media; otherwise the Markdown points at images that don't exist outside the .docx." },
+  { what: "Simple tables", note: "One line of text per cell converts to a pipe table." },
+];
+
+const loses = [
+  { what: "Colours, fonts, sizes, highlighting", note: "Markdown has no syntax for them. They're dropped." },
+  { what: "Merged cells, lists or paragraphs inside cells", note: "Pipe tables can't hold block elements or span cells. Check every complex table by hand, and see the Markdown tables guide for what a table can carry." },
+  { what: "Comments", note: "Dropped with the default --track-changes=accept (and with reject). --track-changes=all keeps them, wrapped in spans marking where each comment starts and ends." },
+  { what: "Tracked changes", note: "Accepted by default. reject gives the original text; all keeps insertions and deletions marked up with author and time." },
+  { what: "Page layout, headers, footers", note: "Markdown has no pages. Re-create them at the output stage, for example in a Word reference document or a PDF template." },
+];
+
+const faq = [
+  {
+    q: "Can I convert Word to Markdown for free?",
+    a: "Yes. Pandoc is free, open-source software (released under the GPL) and converts .docx to Markdown with one command. Google Docs is another free route: convert the .docx to a Google Doc, then File > Download > Markdown (.md).",
+  },
+  {
+    q: "How do I keep the images when converting a Word document to Markdown?",
+    a: "Add --extract-media=DIR to the Pandoc command. Pandoc pulls the images out of the .docx into that folder (creating it if needed) and rewrites the image links in the Markdown to point at the extracted files. Without it, the images stay locked inside the Word file.",
+  },
+  {
+    q: "What happens to tracked changes and comments?",
+    a: "Pandoc's default, --track-changes=accept, applies every insertion and deletion and ignores comments. --track-changes=reject gives you the text as it was before the edits. --track-changes=all keeps insertions, deletions and comments, wrapped in marked-up spans with the author and time, which is useful if you need to process them with a script.",
+  },
+  {
+    q: "Why did my Word tables come out broken?",
+    a: "Markdown's pipe tables only hold one line of plain content per cell. Cells with several paragraphs or lists, and merged cells, have no pipe-table equivalent, so those tables need fixing or simplifying by hand after conversion.",
+  },
+  {
+    q: "Why are my long paragraphs split over several lines?",
+    a: "Pandoc wraps the Markdown it writes at 72 columns by default. The rendered result is unchanged, but the source is harder to edit and diff. Add --wrap=none to keep each paragraph on one line.",
+  },
+  {
+    q: "Can I convert the Markdown back to Word later?",
+    a: "Yes, with pandoc report.md -o report.docx. Formatting that Markdown couldn't hold, like colours and merged cells, won't come back; style the result with a reference document instead.",
+  },
+];
+
+const related = [
+  { title: "Markdown to DOCX (Word)", href: "/guide/markdown-to-docx/", docType: "Guide" },
+  { title: "Markdown Tables", href: "/markdown/tables/", docType: "Markdown" },
+  { title: "Pandoc Templates", href: "/guide/pandoc-templates/", docType: "Guide" },
+];
+---
+
+<GuidePage
+  title="Word to Markdown: Convert .docx Files, Keep Images | Markpdf"
+  canonicalPath="/guide/word-to-markdown/"
+  docType="Guide"
+  h1="How to Convert a Word Document to Markdown"
+  introText={"Run pandoc report.docx -t gfm --extract-media=media -o report.md. Pandoc reads the Word file's headings, lists, links and tables, writes GitHub-style Markdown, and copies the images into a media folder. Without the command line, open the .docx in Google Docs as a Google Doc and use File > Download > Markdown (.md). Either way, colours, fonts and merged table cells don't survive, because Markdown has no syntax for them."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Guides", href: "/guides/" },
+    { name: "Word to Markdown" },
+  ]}
+  howToTitle="Convert a Word document to Markdown with Pandoc"
+  howToSteps={howToSteps}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="pandoc-heading">
+    <h2 id="pandoc-heading" class="font-serif text-3xl tracking-tight">The Pandoc command, flag by flag</h2>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdBasic}</code></pre>
+    <ul class="mt-4 space-y-2 text-muted-foreground list-disc pl-5">
+      <li><code class="font-mono text-[0.9em]">-t gfm</code> writes GitHub Flavored Markdown, which most editors, Git hosts and Markdown tools read. Leave it off and you get Pandoc's own Markdown dialect, which has extra features other tools may not understand.</li>
+      <li><code class="font-mono text-[0.9em]">--wrap=none</code> keeps each paragraph on one line. By default Pandoc wraps its output at 72 columns.</li>
+      <li><code class="font-mono text-[0.9em]">--extract-media=media</code> copies the document's images into <code class="font-mono text-[0.9em]">media/</code> and points the Markdown at them. Give it a path ending in <code class="font-mono text-[0.9em]">.zip</code> and it writes a zip archive instead.</li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      For a folder of documents, loop over them and give each its own media folder, so images from different files don't
+      collide:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdLoop}</code></pre>
+  </section>
+
+  <section class="mt-16" aria-labelledby="survive-heading">
+    <h2 id="survive-heading" class="font-serif text-3xl tracking-tight">What comes through, and what doesn't</h2>
+    <h3 class="mt-6 font-medium">Converts</h3>
+    <dl class="mt-3 space-y-3">
+      {keeps.map((k) => (
+        <div>
+          <dt class="font-medium text-sm">{k.what}</dt>
+          <dd class="text-sm text-muted-foreground mt-0.5">{k.note}</dd>
+        </div>
+      ))}
+    </dl>
+    <h3 class="mt-8 font-medium">Doesn't, or needs a decision</h3>
+    <dl class="mt-3 space-y-3">
+      {loses.map((k) => (
+        <div>
+          <dt class="font-medium text-sm">{k.what}</dt>
+          <dd class="text-sm text-muted-foreground mt-0.5">{k.note}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="mt-6 text-muted-foreground">
+      Merged cells are the usual casualty; the <a href="/markdown/tables/" class="underline underline-offset-4">Markdown tables guide</a> covers
+      what a Markdown table can hold, and the <a href="/markdown/table-generator/" class="underline underline-offset-4">table generator</a> is a
+      quick way to rebuild one that came out wrong.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="headings-heading">
+    <h2 id="headings-heading" class="font-serif text-3xl tracking-tight">Why the headings came out as bold text</h2>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc's docx reader works from Word's styles. It reads the styles it can turn into document structure, which is why a
+      paragraph styled Heading 2 becomes a <code class="font-mono text-[0.9em]">##</code> heading. Plenty of Word documents, though, were
+      formatted by hand: someone selected the line, made it 16pt and bold, and moved on. There's no heading style for Pandoc to
+      read, so the line arrives as a bold paragraph, and the Markdown has no outline.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      The fastest fix is in Word, before converting: apply the Heading styles to those lines, then run Pandoc again. Fixing a
+      long document's headings in the Markdown afterwards means finding every bold paragraph by eye.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      If the document leans on custom styles (a "Client name" paragraph style, a "Warning" style) and you want to keep them,
+      Pandoc's <code class="font-mono text-[0.9em]">styles</code> extension records every style name as a
+      <code class="font-mono text-[0.9em]">custom-style</code> attribute. That needs Pandoc's own Markdown, since GFM has no syntax for it:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdStyles}</code></pre>
+  </section>
+
+  <section class="mt-16" aria-labelledby="docs-heading">
+    <h2 id="docs-heading" class="font-serif text-3xl tracking-tight">Without installing anything: Google Docs</h2>
+    <p class="mt-4 text-muted-foreground">
+      Google Docs can convert a .docx into a Google Doc, and a Google Doc can be downloaded as Markdown. Upload the Word file to
+      Google Drive, open it as a Google Doc, then choose <em>File &gt; Download &gt; Markdown (.md)</em>.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      This suits a one-off document. You can see the converted result before downloading, but you get fewer choices than
+      Pandoc gives you: no control over line wrapping, tracked changes or where images go, and every file is a manual round
+      trip. For anything confidential, remember the document is now stored in your Google account.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="other-heading">
+    <h2 id="other-heading" class="font-serif text-3xl tracking-tight">Other converters</h2>
+    <p class="mt-4 text-muted-foreground">
+      Microsoft's open-source MarkItDown, a Python tool, also converts Word files:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{cmdMarkitdown}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Its own README is clear about the purpose: output for text-analysis tools and LLM pipelines, which "may not be the best
+      option for high-fidelity document conversions for human consumption." If the Markdown is going to be edited and read by
+      people, Pandoc is the better fit. Online converters work too, but they mean uploading the document to someone else's
+      server; for client contracts or internal reports, a converter that runs on your own machine is the safer default.
+    </p>
+  </section>
+
+  <MarkpdfCta heading="From Word to Markdown to a client PDF">
+    A common reason to leave Word is to stop fighting its formatting on every proposal. Once the document is Markdown,
+    <a href="/" class="underline underline-offset-4 hover:text-foreground">Markpdf</a> turns it into a PDF with your logo and brand colours
+    applied, the same way each time. Going the other way, the <a href="/guide/markdown-to-docx/" class="underline underline-offset-4 hover:text-foreground">Markdown to DOCX guide</a>
+    covers sending Markdown back to Word.
+  </MarkpdfCta>
+</GuidePage>

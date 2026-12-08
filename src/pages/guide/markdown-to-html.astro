@@ -1,0 +1,271 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+import RelatedGuide from "@/components/RelatedGuide.astro";
+
+// Sources (checked 2026-12-08):
+// - marked 18.0.5 output on this page was produced by running the marked CLI
+//   and API in this repo; the full-page script below was run on a test file.
+// - micromark 4.0.2 (CommonMark reference parser) output was run locally.
+// - Pandoc commands are from the Pandoc manual (pandoc.org/MANUAL.html):
+//   fragment by default, -s/--standalone, -f gfm, -c/--css, --toc,
+//   --embed-resources, -M/--metadata, auto_identifiers. Pandoc was not run.
+// - marked's "does not sanitize" warning: marked README. DOMPurify needs a DOM
+//   on the server (jsdom): DOMPurify README. VS Code preview security: Strict
+//   by default, scripts disabled: code.visualstudio.com/docs/languages/markdown.
+
+const howToSteps = [
+  { name: "Install Pandoc", text: "Download it from pandoc.org or use your package manager. It's a single command-line program; HTML output needs nothing else." },
+  { name: "Convert to a fragment", text: "pandoc notes.md -o notes.html writes just the HTML for the content, ready to paste into a CMS, email template or existing page." },
+  { name: "Or convert to a full page", text: "Add -s (--standalone) to get a complete HTML document with <head> and <body>, and --metadata title=\"…\" to set the page title." },
+  { name: "Style it", text: "Add --css style.css to link a stylesheet. Add --embed-resources if the page must be one file that works without the stylesheet and images next to it." },
+  { name: "Check it in a browser", text: "Open the .html file. Tables, task lists and code blocks are the parts most likely to differ from your editor's preview." },
+];
+
+const faq = [
+  { q: "What's the quickest way to convert one Markdown file to HTML?", a: "If you have Pandoc: pandoc notes.md -s -o notes.html. If you have Node.js: npm install -g marked, then marked -i notes.md -o notes.html. Both run locally, so the file never leaves your machine, which matters for anything confidential." },
+  { q: "Why is my converted HTML missing <html>, <head> and <body>?", a: "Because Markdown converters produce a fragment by default: just the HTML for the content. That's what you want for pasting into a CMS or template. For a page that opens on its own, use pandoc -s, or wrap the fragment yourself as in the Node.js script on this page." },
+  { q: "Why did my table come out as a line of pipes?", a: "The converter isn't reading GitHub Flavored Markdown. Tables, task lists and ~~strikethrough~~ are GFM extensions; a CommonMark-only parser leaves them as plain text. In Pandoc, add -f gfm; in marked, keep the gfm option on (it's on by default)." },
+  { q: "Is converting Markdown to HTML safe?", a: "For your own files, yes. For Markdown someone else wrote, no, not without a sanitiser. Markdown allows raw HTML, and marked passes <script> tags, onerror attributes and javascript: links straight through. Run the output through DOMPurify (or a similar sanitiser) before putting it on a page." },
+  { q: "Can I convert Markdown to HTML with CSS styling?", a: "Markdown carries no styling; the HTML gets its look from a stylesheet. With Pandoc, link one with --css style.css (together with -s). With marked, add a <link rel=\"stylesheet\"> to the page wrapper. GitHub-style CSS files are available as open-source packages if you want output that looks like GitHub." },
+  { q: "How do I get links to headings to work in the HTML?", a: "The headings need id attributes. Pandoc adds them by default when reading its own Markdown (the auto_identifiers extension). marked doesn't add them on its own, so [link](#section) goes nowhere unless you add a heading-ID extension or write the anchors yourself." },
+];
+
+const related = [
+  { title: "How to Convert HTML to Markdown", href: "/guide/html-to-markdown/", docType: "Guide" },
+  { title: "HTML in Markdown", href: "/markdown/html/", docType: "Markdown" },
+  { title: "Online Markdown Viewer", href: "/markdown/viewer/", docType: "Tool" },
+  { title: "How to Convert Markdown to PDF with Pandoc", href: "/guide/pandoc-markdown-to-pdf/", docType: "Guide" },
+];
+
+const sampleMd = `# Kickoff notes
+
+Ship the **audit** by Friday. See [the brief](https://example.com/brief).
+
+| Owner | Task      |
+|-------|-----------|
+| Ana   | Scope doc |
+
+- [x] Contract signed
+- [ ] ~~Invoice~~ Deposit`;
+
+const pandocCmds = `# HTML fragment (no <head> or <body>), for a CMS or template
+pandoc notes.md -o notes.html
+
+# Complete page with a title
+pandoc notes.md -s --metadata title="Kickoff notes" -o notes.html
+
+# GitHub Flavored Markdown input, linked stylesheet, table of contents
+pandoc notes.md -f gfm -s --css style.css --toc -o notes.html
+
+# One self-contained file: CSS and images embedded as data: URIs
+pandoc notes.md -s --css style.css --embed-resources -o notes.html`;
+
+const markedCli = `npm install -g marked
+marked -i notes.md -o notes.html`;
+
+const markedOut = `<h1>Kickoff notes</h1>
+<p>Ship the <strong>audit</strong> by Friday. See <a href="https://example.com/brief">the brief</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Owner</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ana</td>
+<td>Scope doc</td>
+</tr>
+</tbody></table>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Contract signed</li>
+<li><input disabled="" type="checkbox"> <del>Invoice</del> Deposit</li>
+</ul>`;
+
+const fullPageScript = `// md2html.mjs: node md2html.mjs notes.md notes.html
+import { readFileSync, writeFileSync } from "node:fs";
+import { marked } from "marked";
+
+const [input, output] = process.argv.slice(2);
+const md = readFileSync(input, "utf8");
+const escape = (s) => s.replace(/[&<>"]/g, (c) => \`&#\${c.charCodeAt(0)};\`);
+const title = escape(md.match(/^# (.+)$/m)?.[1] ?? input);
+
+writeFileSync(output, \`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>\${title}</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+\${marked.parse(md)}</body>
+</html>
+\`);`;
+
+const commonmarkOut = `<p>| Owner | Task      |
+|-------|-----------|
+| Ana   | Scope doc |</p>
+<ul>
+<li>[x] Contract signed</li>
+<li>[ ] ~~Invoice~~ Deposit</li>
+</ul>`;
+
+const unsafeMd = `<script>alert(1)</script>
+
+<img src=x onerror="alert(1)">
+
+[click](javascript:alert(1))`;
+
+const unsafeOut = `<script>alert(1)</script><img src=x onerror="alert(1)"><p><a href="javascript:alert(1)">click</a></p>`;
+
+const sanitize = `import { marked } from "marked";
+import DOMPurify from "dompurify";
+
+const safeHtml = DOMPurify.sanitize(marked.parse(untrustedMarkdown));`;
+---
+
+<GuidePage
+  title="Markdown to HTML: Convert .md Files Locally | Markpdf"
+  canonicalPath="/guide/markdown-to-html/"
+  docType="Guide"
+  h1="How to Convert Markdown to HTML"
+  introText={"Run the file through a Markdown converter. With Pandoc, pandoc notes.md -s -o notes.html writes a complete web page; leave out -s and you get just the HTML for the content, ready to paste into a CMS. With Node.js, marked does the same from the command line or from code. Use a GitHub Flavored Markdown parser if the file has tables or task lists, and sanitise the HTML if someone else wrote the Markdown."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Guides", href: "/guides/" },
+    { name: "Markdown to HTML" },
+  ]}
+  howToTitle="Convert Markdown to HTML with Pandoc"
+  howToSteps={howToSteps}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="fragment-heading">
+    <h2 id="fragment-heading" class="font-serif text-3xl tracking-tight">Fragment or full page: decide first</h2>
+    <p class="mt-4 text-muted-foreground">
+      Every converter can give you one of two things, and most of the confusion about "broken" HTML output comes from
+      getting the wrong one.
+    </p>
+    <ul class="mt-4 space-y-2 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground font-medium">A fragment</strong> is only the content: <code class="font-mono text-[0.9em]">&lt;h1&gt;</code>,
+        <code class="font-mono text-[0.9em]">&lt;p&gt;</code>, <code class="font-mono text-[0.9em]">&lt;table&gt;</code> and so on. It's what you paste
+        into a CMS, a blog editor's HTML view, an email template or a page you already have. Pandoc and marked both produce
+        a fragment by default.
+      </li>
+      <li>
+        <strong class="text-foreground font-medium">A full page</strong> adds <code class="font-mono text-[0.9em]">&lt;!doctype html&gt;</code>,
+        <code class="font-mono text-[0.9em]">&lt;head&gt;</code> with a title and character set, and
+        <code class="font-mono text-[0.9em]">&lt;body&gt;</code>. It's what you want for a file someone double-clicks to read.
+        Without the <code class="font-mono text-[0.9em]">&lt;meta charset&gt;</code> line, browsers can misread accented
+        letters and curly quotes when the file is opened locally.
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pandoc-heading">
+    <h2 id="pandoc-heading" class="font-serif text-3xl tracking-tight">With Pandoc</h2>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc is the general-purpose option: one install, and the same tool also does
+      <a href="/guide/markdown-to-docx/" class="underline underline-offset-4">Word</a> and
+      <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">PDF</a>. These forms cover most needs. All
+      the flags are from the Pandoc manual:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{pandocCmds}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      <code class="font-mono text-[0.9em]">--css</code> only adds a <code class="font-mono text-[0.9em]">&lt;link&gt;</code> to the page's head,
+      so it needs <code class="font-mono text-[0.9em]">-s</code>. A fragment has no head to put it in.
+      <code class="font-mono text-[0.9em]">--embed-resources</code> is the one to use when the HTML file will be emailed or
+      uploaded on its own: without it, the stylesheet and images are separate files, and the page loses them the moment
+      it's moved. The same problem in reverse is the most common reason an
+      <a href="/guide/html-to-pdf/" class="underline underline-offset-4">HTML file prints to PDF without its styles</a>.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc reads its own Markdown dialect unless told otherwise. It already supports tables, footnotes and task lists,
+      but if the file was written for GitHub, <code class="font-mono text-[0.9em]">-f gfm</code> makes Pandoc read it the way
+      GitHub does. Pandoc also gives every heading an <code class="font-mono text-[0.9em]">id</code> when reading its own
+      Markdown, so links like <code class="font-mono text-[0.9em]">[see costs](#costs)</code> work in the HTML.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="marked-heading">
+    <h2 id="marked-heading" class="font-serif text-3xl tracking-tight">With Node.js and marked</h2>
+    <p class="mt-4 text-muted-foreground">
+      If you already have Node.js, <a href="https://marked.js.org/" class="underline underline-offset-4">marked</a> is a
+      small Markdown parser with a command-line tool. It reads GitHub Flavored Markdown by default:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{markedCli}</code></pre>
+    <p class="mt-4 text-muted-foreground">This is the real output of marked 18 for the sample file below: a fragment, with the table and task list converted:</p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{markedOut}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      There's no flag for a full page, so wrap the fragment yourself. This script does that, takes the title from the first
+      <code class="font-mono text-[0.9em]"># heading</code>, and escapes it so a heading like "Q&amp;A" doesn't break the title tag:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{fullPageScript}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Unlike Pandoc, marked doesn't add <code class="font-mono text-[0.9em]">id</code> attributes to headings: it outputs
+      <code class="font-mono text-[0.9em]">&lt;h1&gt;Kickoff notes&lt;/h1&gt;</code>. Links to a heading need an extension or a
+      hand-written anchor; the <a href="/markdown/links/" class="underline underline-offset-4">links guide</a> covers both.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="gfm-heading">
+    <h2 id="gfm-heading" class="font-serif text-3xl tracking-tight">Tables and task lists need a GFM parser</h2>
+    <p class="mt-4 text-muted-foreground">
+      Here's the sample file and how a GitHub Flavored Markdown parser renders it. This is the same renderer Markpdf uses:
+    </p>
+    <MdExample md={sampleMd} />
+    <p class="mt-6 text-muted-foreground">
+      A parser that only implements CommonMark gives up on the parts GFM added. This is micromark, a strictly
+      CommonMark-compliant parser, on the same file; marked with its GFM option switched off gives the same result:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{commonmarkOut}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      The table becomes a paragraph of pipes, the checkboxes stay as <code class="font-mono text-[0.9em]">[x]</code> text,
+      and the tildes print. If a converter's output looks like that, find its GFM option; don't rewrite the Markdown.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="safe-heading">
+    <h2 id="safe-heading" class="font-serif text-3xl tracking-tight">Safe HTML: when the Markdown isn't yours</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown allows raw HTML, and most converters pass it through untouched. That's fine for your own notes. It's a
+      security hole if you convert Markdown that users submit and show the result on a web page. Given this input:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{unsafeMd}</code></pre>
+    <p class="mt-4 text-muted-foreground">marked returns all three attacks intact:</p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{unsafeOut}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      That isn't a bug: marked's own documentation warns that it doesn't sanitise its output and recommends
+      <a href="https://github.com/cure53/DOMPurify" class="underline underline-offset-4">DOMPurify</a>. Sanitise after converting:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{sanitize}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      DOMPurify needs a DOM. In the browser that's built in; on a server, its documentation recommends running it with an
+      up-to-date jsdom. Markpdf's own preview does exactly this: marked to convert, then DOMPurify in the browser. That's
+      also why the <a href="/markdown/viewer/" class="underline underline-offset-4">online Markdown viewer</a> can open files
+      from anywhere. Parsers differ here, too: micromark escapes raw HTML and blanks
+      <code class="font-mono text-[0.9em]">javascript:</code> link targets by default, and each has its own option to turn
+      that off. Check your converter's default before relying on it.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="editor-heading">
+    <h2 id="editor-heading" class="font-serif text-3xl tracking-tight">Just want to see it rendered?</h2>
+    <p class="mt-4 text-muted-foreground">
+      If you only need to read the formatted version, you don't need an .html file. VS Code's built-in preview opens with
+      Ctrl+Shift+V (⇧⌘V on a Mac) and runs in strict mode by default, with scripts disabled. The
+      <a href="/markdown/viewer/" class="underline underline-offset-4">online viewer</a> does the same in a browser tab,
+      without uploading the file.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      And if the HTML was only ever a step towards a PDF, skip it.
+      <a href="/" class="underline underline-offset-4">Markpdf converts Markdown straight to a designed PDF</a>, with your
+      branding on client documents, instead of you styling an HTML page and printing it.
+    </p>
+  </section>
+
+  <RelatedGuide path="/guide/html-to-markdown/" lead="Going the other way?" />
+</GuidePage>

@@ -359,6 +359,51 @@ export const GUIDES = [
     live: true,
   },
   {
+    path: "/guide/markdown-to-html/",
+    title: "How to Convert Markdown to HTML",
+    description:
+      "Convert Markdown to HTML with Pandoc, a JavaScript library or your editor: a full page or a fragment, GitHub-style tables and code, and safe HTML.",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/guide/html-to-markdown/",
+    title: "How to Convert HTML to Markdown",
+    description:
+      "Convert HTML or a webpage to Markdown with Pandoc or a browser extension, and clean up the tables, divs, spans and attributes that don't map to Markdown.",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/guide/markdown-to-latex/",
+    title: "How to Convert Markdown to LaTeX with Pandoc",
+    description:
+      "Turn Markdown into LaTeX with Pandoc: standalone documents vs fragments, math, citations, raw LaTeX in Markdown, and the errors you'll hit.",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/guide/pandoc-templates/",
+    title: "Pandoc Templates: How They Work and How to Customize Them",
+    description:
+      "How Pandoc templates work: print the default, edit it, pass variables and metadata, use conditionals and loops, and where Pandoc looks for templates.",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/guide/word-to-markdown/",
+    title: "How to Convert Word to Markdown",
+    description:
+      "Convert a Word document (.docx) to Markdown with Pandoc or Google Docs: what survives (headings, lists, tables, images), what doesn't, and the cleanup.",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
     path: "/save-webpage-as-markdown/",
     title: "Save a Webpage as Markdown",
     live: false,

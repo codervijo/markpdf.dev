@@ -1,0 +1,209 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import ExtensionCta from "@/components/ExtensionCta.astro";
+import RelatedGuide from "@/components/RelatedGuide.astro";
+
+// Sources (checked 2026-12-08):
+// - Pandoc flags and behaviour are from the Pandoc manual (pandoc.org/MANUAL.html):
+//   -f/-t formats (html, gfm, commonmark, markdown), --wrap=auto|none|preserve
+//   (auto wraps at --columns, default 72), -o, URL input with --request-header,
+//   raw_html extension and +/- extension syntax, fenced_divs / bracketed_spans,
+//   "complex tables may not fit into pandoc's simple document model",
+//   "conversions from formats more expressive than pandoc's Markdown can be
+//   expected to be lossy". Pandoc was not run for this page.
+// - Extension facts are limited to its Chrome Web Store listing: "Save the
+//   current page as clean Markdown or a print-ready PDF. Runs locally — nothing
+//   is uploaded."
+
+const STORE = "https://chromewebstore.google.com/detail/aknmbookdcobogmhhnppjofghdjepice?utm_source=markpdf.dev&utm_medium=landing&utm_campaign=save-page-pdf-md";
+const HUB = "https://lamill.io/extensions/save-page-pdf-md";
+
+const howToSteps = [
+  { name: "Install Pandoc", text: "Download it from pandoc.org or use your package manager. It reads HTML and writes several Markdown flavours." },
+  { name: "Pick the Markdown flavour", text: "Use -t gfm for files that GitHub, editors and most tools will open. Use -t markdown only if Pandoc itself will read the result." },
+  { name: "Convert without hard wrapping", text: "pandoc page.html -f html -t gfm --wrap=none -o page.md keeps each paragraph on one line instead of breaking it at 72 characters." },
+  { name: "Find what didn't convert", text: "Search the .md file for a < character. Whatever HTML is left had no Markdown equivalent: fix it by hand or drop it." },
+];
+
+const faq = [
+  { q: "Can I convert HTML to Markdown without installing anything?", a: "Yes: online converters take pasted HTML or an uploaded file. Fine for public content, but the HTML goes to someone else's server, so don't use them for client documents or internal pages. For a live webpage, a browser extension that runs locally avoids the upload. For files, Pandoc runs on your own machine." },
+  { q: "Should I convert to gfm, commonmark or Pandoc's markdown?", a: "gfm (GitHub Flavored Markdown) for almost everything: it has tables, task lists and strikethrough, and GitHub, VS Code and most editors read it. commonmark if the destination is strictly CommonMark and has no table support. Pandoc's own markdown only if Pandoc will process the file again, because it can contain syntax other tools don't understand." },
+  { q: "Why is my converted Markdown broken into short lines?", a: "Pandoc wraps output lines at 72 columns by default. It doesn't change how the Markdown renders, but it makes the file hard to edit and diff. Add --wrap=none for one line per paragraph, or --wrap=preserve to keep the line breaks from the source." },
+  { q: "Why is there still HTML in my Markdown file?", a: "Because some HTML has no Markdown equivalent: layout divs, styled spans, tables with merged cells, embedded video. Markdown allows raw HTML, so converters keep or simplify those parts rather than lose content. Search for < to find them. With Pandoc, writing to gfm-raw_html drops raw HTML from the output instead." },
+  { q: "Will images and links come across?", a: "Links do, as Markdown links. Images become ![alt](src) references pointing at the original src: a relative path only works if you copy the image files next to the .md file, and a URL keeps loading from the original site. Download the images if you need the Markdown to stand alone." },
+  { q: "Can I convert a whole folder of HTML files?", a: "Yes, with a shell loop around Pandoc: for f in *.html; do pandoc \"$f\" -f html -t gfm --wrap=none -o \"${f%.html}.md\"; done. Check a few results before trusting the rest; site templates tend to repeat the same navigation and footer in every file." },
+];
+
+const related = [
+  { title: "How to Convert Markdown to HTML", href: "/guide/markdown-to-html/", docType: "Guide" },
+  { title: "HTML in Markdown", href: "/markdown/html/", docType: "Markdown" },
+  { title: "How to Save a Webpage as a PDF", href: "/save-webpage-as-pdf/", docType: "Guide" },
+  { title: "How to Convert an HTML File to PDF", href: "/guide/html-to-pdf/", docType: "Guide" },
+];
+
+const pandocCmds = `# GitHub Flavored Markdown, one line per paragraph
+pandoc page.html -f html -t gfm --wrap=none -o page.md
+
+# Strict CommonMark (no tables, task lists or strikethrough)
+pandoc page.html -f html -t commonmark --wrap=none -o page.md
+
+# Same, but drop any HTML that has no Markdown equivalent
+pandoc page.html -f html -t gfm-raw_html --wrap=none -o page.md`;
+
+const urlCmd = `pandoc -f html -t gfm --wrap=none \\
+  --request-header User-Agent:"Mozilla/5.0" \\
+  https://example.com/article -o article.md`;
+
+const leftovers = `grep -n '<' page.md`;
+
+const sampleHtml = `<div class="card shadow-sm">
+  <h2>Pricing</h2>
+  <p>Fixed fee: <span style="color:#16a34a"><b>$4,800</b></span></p>
+  <table>
+    <tr><th colspan="2">Milestones</th></tr>
+    <tr><td>Discovery</td><td>Week 1</td></tr>
+  </table>
+</div>`;
+
+const lossy = [
+  { what: "Layout divs and classes", detail: "A <div class=\"card\"> is only there for styling. Markdown has no containers, so the text inside survives and the wrapper is dropped or left as raw HTML. Pandoc's own Markdown can keep them as ::: fenced divs, but GitHub and most editors don't read that syntax." },
+  { what: "Colours, fonts and inline styles", detail: "style=\"color:#16a34a\" has nowhere to go. Bold has a Markdown equivalent; the green doesn't. If emphasis carried meaning, such as a price change, add a word for it." },
+  { what: "Tables with merged cells", detail: "colspan and rowspan can't be expressed in a Markdown pipe table, and neither can lists or paragraphs inside a cell. Pandoc's manual warns that complex tables may not fit its document model. Expect to rebuild these by hand, or keep them as HTML." },
+  { what: "Nested tables and layout tables", detail: "Old sites and HTML emails use tables for layout. Converted, they turn into tables of tables full of empty cells. Usually the fix is to delete the table and keep the text." },
+  { what: "Scripts, forms, iframes and video", detail: "No Markdown equivalent. A converter drops them or passes them through as raw HTML; either way, replace an embed with a link to it." },
+];
+---
+
+<GuidePage
+  title="HTML to Markdown: Convert Files and Webpages | Markpdf"
+  canonicalPath="/guide/html-to-markdown/"
+  docType="Guide"
+  h1="How to Convert HTML to Markdown"
+  introText={"For an HTML file, use Pandoc: pandoc page.html -f html -t gfm --wrap=none -o page.md writes GitHub Flavored Markdown with one line per paragraph. For a live webpage, extract the article first so the menus and footer don't come with it; a browser extension can do that in one click. Either way, expect some cleanup: layout divs, colours and merged table cells have no Markdown equivalent."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Guides", href: "/guides/" },
+    { name: "HTML to Markdown" },
+  ]}
+  howToTitle="Convert an HTML file to Markdown with Pandoc"
+  howToSteps={howToSteps}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="pandoc-heading">
+    <h2 id="pandoc-heading" class="font-serif text-3xl tracking-tight">Converting an HTML file with Pandoc</h2>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc reads HTML and writes several Markdown flavours, which is the choice that matters most. These commands use
+      flags from the Pandoc manual:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{pandocCmds}</code></pre>
+    <ul class="mt-4 space-y-2 text-muted-foreground list-disc pl-5">
+      <li>
+        <code class="font-mono text-[0.9em]">-t gfm</code> writes GitHub Flavored Markdown: tables, task lists and strikethrough
+        included, and readable by GitHub, VS Code and most editors. It's the safe default.
+      </li>
+      <li>
+        <code class="font-mono text-[0.9em]">-t markdown</code> writes Pandoc's own dialect, which has extra syntax such as
+        <code class="font-mono text-[0.9em]">:::</code> fenced divs and <code class="font-mono text-[0.9em]">[text]{'{'}.class{'}'}</code> spans.
+        That's useful if Pandoc will convert the file again, and confusing anywhere else.
+      </li>
+      <li>
+        <code class="font-mono text-[0.9em]">--wrap=none</code> stops Pandoc from hard-wrapping lines at 72 characters, which
+        it does by default. The wrapping doesn't change the rendered result, but it makes every later edit and diff noisier.
+      </li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      The manual is candid about the limits: HTML can express more than Pandoc's document model, and conversions from
+      richer formats "can be expected to be lossy". The question is what gets lost, covered below.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="webpage-heading">
+    <h2 id="webpage-heading" class="font-serif text-3xl tracking-tight">Converting a live webpage</h2>
+    <p class="mt-4 text-muted-foreground">
+      Pandoc can fetch a URL directly. The manual's own example sets a browser-like user agent, because some sites refuse
+      requests without one:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{urlCmd}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Two problems with that on a real site. First, you get the whole page: navigation, cookie notice, related links and
+      footer, all converted faithfully into Markdown you then have to delete. Second, Pandoc downloads the HTML as the server
+      sends it, without your login and without running the page's JavaScript, so pages behind a sign-in or built in the
+      browser come back empty or incomplete.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      For pages you're reading in a browser, it's easier to convert what the browser already has.
+      <strong class="text-foreground font-medium">Save Page as Markdown or PDF</strong> is a Chrome extension by Lamill, the
+      team behind Markpdf. It saves the current page as clean Markdown (or a print-ready PDF), runs locally, and uploads
+      nothing. It's the same extension the <a href="/save-webpage-as-pdf/" class="underline underline-offset-4">webpage to PDF
+      guide</a> describes in detail.
+    </p>
+    <ExtensionCta href={STORE} hub={HUB} name="Save Page as Markdown or PDF" />
+  </section>
+
+  <section class="mt-16" aria-labelledby="lossy-heading">
+    <h2 id="lossy-heading" class="font-serif text-3xl tracking-tight">What doesn't survive the trip</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown describes structure: headings, paragraphs, lists, links, emphasis, code, simple tables. HTML also describes
+      layout and appearance. Here's a typical snippet from a pricing page:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{sampleHtml}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      The heading, the paragraph and the bold price have direct Markdown equivalents. The card wrapper, the green colour and
+      the merged header cell don't. Converters handle that kind of content in one of three ways: drop it, simplify it, or
+      keep it as raw HTML inside the Markdown (which Markdown allows). In detail:
+    </p>
+    <dl class="mt-6 space-y-5">
+      {lossy.map((l) => (
+        <div>
+          <dt class="font-medium">{l.what}</dt>
+          <dd class="text-sm text-muted-foreground mt-1">{l.detail}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="mt-16" aria-labelledby="cleanup-heading">
+    <h2 id="cleanup-heading" class="font-serif text-3xl tracking-tight">Cleaning up the result</h2>
+    <p class="mt-4 text-muted-foreground">Leftover HTML is easy to find, because Markdown itself rarely needs a <code class="font-mono text-[0.9em]">&lt;</code>:</p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{leftovers}</code></pre>
+    <p class="mt-4 text-muted-foreground">Go through the matches and decide per case:</p>
+    <ul class="mt-4 space-y-2 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground font-medium">Wrapper tags</strong> such as <code class="font-mono text-[0.9em]">&lt;div&gt;</code> and
+        <code class="font-mono text-[0.9em]">&lt;span&gt;</code>: delete the tags and keep the text.
+      </li>
+      <li>
+        <strong class="text-foreground font-medium">Complex tables</strong>: rebuild as a pipe table if you can flatten the merged
+        cells, otherwise leave the HTML table in place. The <a href="/markdown/tables/" class="underline underline-offset-4">tables
+        guide</a> lists what a Markdown table can hold, and the
+        <a href="/markdown/table-generator/" class="underline underline-offset-4">table generator</a> takes pasted rows.
+      </li>
+      <li>
+        <strong class="text-foreground font-medium">Anything you deliberately keep</strong>: check it still renders where the file
+        is going. GitHub, Markpdf and most editors render common inline HTML; some sites strip it. The
+        <a href="/markdown/html/" class="underline underline-offset-4">HTML in Markdown guide</a> covers the blank-line rules that
+        decide whether Markdown inside a kept block still works.
+      </li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      Then open the file in a renderer and read it once. The <a href="/markdown/viewer/" class="underline underline-offset-4">online
+      Markdown viewer</a> shows it formatted without uploading it. Watch for headings that came out as bold paragraphs: many
+      sites style a <code class="font-mono text-[0.9em]">&lt;div&gt;</code> to look like a heading, and a converter can only
+      turn real <code class="font-mono text-[0.9em]">&lt;h2&gt;</code> tags into <code class="font-mono text-[0.9em]">##</code>.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="next-heading">
+    <h2 id="next-heading" class="font-serif text-3xl tracking-tight">Once it's Markdown</h2>
+    <p class="mt-4 text-muted-foreground">
+      The point of converting is usually to edit, search or reuse the text. The other direction works too: when the
+      Markdown needs to become a document again, <a href="/guide/markdown-to-html/" class="underline underline-offset-4">convert
+      it back to HTML</a> or <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">to a PDF with Pandoc</a>.
+      If you only needed a fixed copy of an HTML file in the first place, skip Markdown and
+      <a href="/guide/html-to-pdf/" class="underline underline-offset-4">print the HTML straight to PDF</a>.
+    </p>
+  </section>
+
+  <RelatedGuide path="/guide/markdown-to-html/" lead="Going the other way?" />
+</GuidePage>

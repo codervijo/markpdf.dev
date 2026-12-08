@@ -1,0 +1,214 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+
+// Template syntax, flags and paths on this page are quoted from the Pandoc
+// User's Guide (pandoc.org/MANUAL.html), read 2026-12-08: sections Templates,
+// Template syntax (Comments, Delimiters, Interpolated variables,
+// Conditionals, For loops, Partials), Variables set automatically,
+// --template, -D/--print-default-template, -V/--variable, --data-dir,
+// Defaults files. Pandoc was not run for this page.
+
+const printDefault = `pandoc -D latex > mytemplate.latex
+pandoc -D html > mytemplate.html`;
+
+const useTemplate = `pandoc report.md --template mytemplate.latex -o report.pdf`;
+
+const syntax = [
+  { s: "$title$  or  ${title}", m: "Insert a variable. Both delimiter styles work and can be mixed, as long as each pair matches." },
+  { s: "$author.name$", m: "A field of a structured value, such as a map in your YAML metadata." },
+  { s: "$if(abstract)$ … $else$ … $endif$", m: "Conditional. $elseif(x)$ is also allowed." },
+  { s: "$for(author)$$author$$sep$, $endfor$", m: "Loop over a list; the text after $sep$ goes between items." },
+  { s: "${ for(items) } ${ it.name } ${ endfor }", m: "Inside a loop, the keyword it stands for the current item." },
+  { s: "${ styles() }", m: "Include a partial: another template file, looked up next to the main template." },
+  { s: "${months[, ]}", m: "Join a list's values with a literal separator." },
+  { s: "$-- a note", m: "Comment: everything from $-- to the end of the line is left out of the output." },
+  { s: "$$", m: "A literal dollar sign." },
+];
+
+const htmlTemplate = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>$title$</title>
+</head>
+<body>
+$if(client)$
+  <p class="prepared-for">Prepared for $client$</p>
+$endif$
+  <h1>$title$</h1>
+$body$
+  <footer>$for(author)$$author$$sep$, $endfor$</footer>
+</body>
+</html>`;
+
+const proposalMd = `---
+title: Website redesign proposal
+client: Northwind Bakery
+author:
+- Ana Ruiz
+- Sam Lee
+---
+
+## Scope
+...`;
+
+const runHtml = `pandoc proposal.md --template proposal.html -o proposal.html`;
+
+const ifTrap = `$if(draft)$<p class="watermark">DRAFT</p>$endif$`;
+
+const defaultsYaml = `template: proposal`;
+
+const faq = [
+  {
+    q: "Where are Pandoc's default templates?",
+    a: "They're built into Pandoc. Print one with pandoc -D FORMAT, for example pandoc -D latex. To replace the default for a format on your machine, save your version as templates/default.FORMAT (for example templates/default.latex) inside Pandoc's user data directory. pandoc --version shows where that directory is, and Pandoc doesn't create it for you.",
+  },
+  {
+    q: "How do I pass a variable to a Pandoc template?",
+    a: "On the command line with -V key=value, or in the YAML metadata block at the top of the document. If a variable isn't set with -V, Pandoc looks for the same key in the document's metadata, so a client: field in the YAML front matter fills $client$ in the template.",
+  },
+  {
+    q: "Why does $if(draft)$ trigger when I set draft to false?",
+    a: "Because you set it with -V. Variables from -V are always strings, and any non-empty string counts as true, so -V draft=false still triggers the conditional. Set it as metadata instead (draft: false in the YAML block, or -M draft=false), where unquoted false is read as a real boolean.",
+  },
+  {
+    q: "Do I need -s when I use --template?",
+    a: "No. --template implies --standalone. Pandoc only applies a template when it's producing a standalone document, which is why plain pandoc in.md -o out.html, without -s or --template, gives you an HTML fragment with no head or body tags.",
+  },
+  {
+    q: "Can I use a template for Word (docx) output?",
+    a: "For styles, no: use --reference-doc with a .docx whose styles you've set the way you want. Pandoc's manual draws the line this way: a reference doc adjusts the styles, a template handles variables, metadata, the position of the table of contents and boilerplate text. For docx the template to customize is default.openxml. PowerPoint (pptx) output has no template at all.",
+  },
+];
+
+const related = [
+  { title: "Markdown to LaTeX with Pandoc", href: "/guide/markdown-to-latex/", docType: "Guide" },
+  { title: "Pandoc Markdown to PDF", href: "/guide/pandoc-markdown-to-pdf/", docType: "Guide" },
+  { title: "Markdown to DOCX (Word)", href: "/guide/markdown-to-docx/", docType: "Guide" },
+];
+---
+
+<GuidePage
+  title="Pandoc Templates: Variables, Syntax and Defaults | Markpdf"
+  canonicalPath="/guide/pandoc-templates/"
+  docType="Guide"
+  h1="How Pandoc Templates Work"
+  introText={"A Pandoc template is the file Pandoc wraps your converted text in when it makes a standalone document: the preamble, head, title block and anything else around the body. Print the built-in one with pandoc -D latex (or html, or any other format), edit the copy, and use it with --template. Inside, $title$ inserts a variable and $body$ is where your document goes."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Guides", href: "/guides/" },
+    { name: "Pandoc templates" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="start-heading">
+    <h2 id="start-heading" class="font-serif text-3xl tracking-tight">Start from the default template</h2>
+    <p class="mt-4 text-muted-foreground">
+      Don't write a template from scratch. Every output format has a default, and printing it gives you a working file with
+      every variable Pandoc's own output relies on:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{printDefault}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Some defaults pull in partials. The HTML template, for example, uses <code class="font-mono text-[0.9em]">styles.html</code>, which you print
+      separately with <code class="font-mono text-[0.9em]">--print-default-data-file=templates/styles.html</code>. Edit your copy, then point
+      Pandoc at it:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{useTemplate}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      <code class="font-mono text-[0.9em]">--template</code> implies <code class="font-mono text-[0.9em]">--standalone</code>. If the file isn't found where
+      you said, Pandoc also looks in the <code class="font-mono text-[0.9em]">templates</code> folder of its user data directory, and if you leave the
+      extension off it tries the one matching the output format, so <code class="font-mono text-[0.9em]">--template=special</code> finds
+      <code class="font-mono text-[0.9em]">special.html</code> when you're writing HTML.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      For PDF, the template you edit depends on the route: <code class="font-mono text-[0.9em]">default.latex</code> for the usual LaTeX route
+      (see the <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">Pandoc PDF guide</a>), or the HTML template if
+      you make PDFs through an HTML engine.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="syntax-heading">
+    <h2 id="syntax-heading" class="font-serif text-3xl tracking-tight">Template syntax</h2>
+    <p class="mt-4 text-muted-foreground">
+      Templates are ordinary LaTeX, HTML or whatever the output format is, with directives between dollar signs (or
+      <code class="font-mono text-[0.9em]">{"${...}"}</code>, which reads better in LaTeX). Variable names start with a letter and may contain
+      letters, numbers, <code class="font-mono text-[0.9em]">_</code>, <code class="font-mono text-[0.9em]">-</code> and <code class="font-mono text-[0.9em]">.</code>.
+    </p>
+    <dl class="mt-6 space-y-4">
+      {syntax.map((x) => (
+        <div>
+          <dt><code class="font-mono text-sm">{x.s}</code></dt>
+          <dd class="text-sm text-muted-foreground mt-1">{x.m}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="mt-6 text-muted-foreground">
+      What a variable prints depends on its value: a plain value prints as is, a list prints its items run together (use a
+      loop or a separator to space them), and a map prints the word <code class="font-mono text-[0.9em]">true</code>. The template engine itself
+      doesn't escape anything; values are inserted verbatim.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="vars-heading">
+    <h2 id="vars-heading" class="font-serif text-3xl tracking-tight">Where variables come from</h2>
+    <p class="mt-4 text-muted-foreground">
+      A template variable can be filled three ways. <code class="font-mono text-[0.9em]">-V key=value</code> on the command line sets it
+      directly. If it isn't set that way, Pandoc looks for the key in the document's metadata: the YAML block at the top of
+      the Markdown file, or <code class="font-mono text-[0.9em]">-M key=value</code>. And some variables Pandoc fills itself:
+      <code class="font-mono text-[0.9em]">$body$</code> holds the converted document, <code class="font-mono text-[0.9em]">$header-includes$</code> holds
+      whatever you passed with <code class="font-mono text-[0.9em]">-H</code>, and <code class="font-mono text-[0.9em]">$sourcefile$</code> and
+      <code class="font-mono text-[0.9em]">$outputfile$</code> hold the file names.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      <strong>The trap:</strong> values from <code class="font-mono text-[0.9em]">-V</code> are always strings, and any non-empty string counts as
+      true in a conditional. With this line in a template, <code class="font-mono text-[0.9em]">-V draft=false</code> still prints DRAFT, while
+      <code class="font-mono text-[0.9em]">draft: false</code> in the YAML block (or <code class="font-mono text-[0.9em]">-M draft=false</code>) doesn't:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{ifTrap}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Repeating <code class="font-mono text-[0.9em]">-V</code> for a key builds a list: <code class="font-mono text-[0.9em]">-V author=Joe -V author=Sue</code> gives
+      <code class="font-mono text-[0.9em]">author</code> two values, which is what a <code class="font-mono text-[0.9em]">$for(author)$</code> loop expects.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="example-heading">
+    <h2 id="example-heading" class="font-serif text-3xl tracking-tight">Worked example: a proposal template</h2>
+    <p class="mt-4 text-muted-foreground">
+      A small HTML template that adds a "Prepared for" line only when the document names a client, and lists the authors at
+      the bottom. Save it as <code class="font-mono text-[0.9em]">proposal.html</code>:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{htmlTemplate}</code></pre>
+    <p class="mt-4 text-muted-foreground">The Markdown carries the values in its front matter:</p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{proposalMd}</code></pre>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{runHtml}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      <code class="font-mono text-[0.9em]">client</code> isn't a variable Pandoc knows about, and it doesn't need to be: any metadata key is
+      available to the template. Leave <code class="font-mono text-[0.9em]">client</code> out of the front matter and the "Prepared for" line
+      disappears. To stop retyping the flag, put it in a defaults file and run Pandoc with <code class="font-mono text-[0.9em]">-d proposal.yaml</code>;
+      with no extension given, Pandoc finds <code class="font-mono text-[0.9em]">proposal.html</code> because the output is HTML:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono"><code>{defaultsYaml}</code></pre>
+  </section>
+
+  <section class="mt-16" aria-labelledby="global-heading">
+    <h2 id="global-heading" class="font-serif text-3xl tracking-tight">Replacing a default for good</h2>
+    <p class="mt-4 text-muted-foreground">
+      To make your template the default for a format, save it as <code class="font-mono text-[0.9em]">templates/default.latex</code> (or
+      <code class="font-mono text-[0.9em]">default.html</code>, and so on) in Pandoc's user data directory. On macOS and Linux that's
+      <code class="font-mono text-[0.9em]">pandoc</code> inside <code class="font-mono text-[0.9em]">$HOME/.local/share</code> unless you've moved
+      <code class="font-mono text-[0.9em]">XDG_DATA_HOME</code>; on Windows it's <code class="font-mono text-[0.9em]">%APPDATA%\pandoc</code>. Pandoc
+      doesn't create the folder, so make it yourself. <code class="font-mono text-[0.9em]">-D</code> always prints the built-in template, never
+      yours.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      One maintenance note from Pandoc's own manual: custom templates can fall behind as Pandoc changes its defaults between
+      releases. Keep a note of which Pandoc version you copied from, and compare against a fresh
+      <code class="font-mono text-[0.9em]">pandoc -D</code> after upgrading.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      If what you actually want is your logo, fonts and colours on client documents, a LaTeX template is a lot of work for
+      that; <a href="/" class="underline underline-offset-4">Markpdf</a> applies a saved brand kit to Markdown without one.
+    </p>
+  </section>
+</GuidePage>
