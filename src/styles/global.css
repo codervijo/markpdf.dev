@@ -220,8 +220,13 @@
   .doc-preview th, .doc-preview td {
     border-bottom: 1px solid #e2e8f0;
     padding: 0.6em 0.75em;
-    text-align: left;
   }
+  /* Default left; columns with GFM alignment (:-: / --:) keep marked's align attr. */
+  .doc-preview th:not([align]), .doc-preview td:not([align]) { text-align: left; }
+  .doc-preview input[type="checkbox"] { margin-right: 0.4em; vertical-align: middle; }
+  .doc-preview ul > li:has(> input[type="checkbox"]),
+  .doc-preview ul > li:has(> p > input[type="checkbox"]) { list-style: none; margin-left: -1.25em; }
+  .doc-preview del { color: #64748b; }
   .doc-preview th { font-weight: 600; color: var(--ink); background: #f8fafc; }
   .doc-preview hr { border: 0; border-top: 1px solid #e2e8f0; margin: 2em 0; }
 

@@ -1,0 +1,196 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every rendered example below is produced at build time by Markpdf's own
+// renderer (marked, GFM). Behaviour was also checked against micromark
+// (CommonMark reference parsing) on 2026-12-08; the two agree on every case here.
+
+const basic = `> Ship the audit by Friday.`;
+
+const multi = `> First paragraph of the quote.
+>
+> Second paragraph, still quoted.`;
+
+const split = `> First paragraph of the quote.
+
+> Second paragraph.`;
+
+const lazy = `> Ship the audit by Friday.
+This line was meant to be outside the quote.`;
+
+const lazyFix = `> Ship the audit by Friday.
+
+This line is outside the quote.`;
+
+const nested = `> The client wrote:
+>
+> > Can we move the deadline?
+>
+> We said no.`;
+
+const rich = `> **Scope change:**
+>
+> - Add SSO
+> - Drop the mobile app
+>
+> \`\`\`
+> deadline: 2026-03-01
+> \`\`\``;
+
+const attributed = `> Simplicity is prerequisite for reliability.
+>
+> — Edsger W. Dijkstra`;
+
+const faq = [
+  {
+    q: "How do I end a blockquote in Markdown?",
+    a: "Leave a blank line after the last quoted line. Without it, the next line of plain text is pulled into the quote as a continuation of the same paragraph, even though it has no > in front of it.",
+  },
+  {
+    q: "How do I quote several paragraphs as one block?",
+    a: "Put a > on the blank line between the paragraphs too, so the gap is a line containing only >. A completely empty line between two quoted paragraphs ends the first quote and starts a second, separate one.",
+  },
+  {
+    q: "Do I need a space after the > character?",
+    a: "No. >text and > text both make a blockquote; the space after > is optional and isn't part of the quoted text. Most people keep it because the source is easier to read.",
+  },
+  {
+    q: "How do I nest a quote inside a quote?",
+    a: "Add another >. A line starting with > > (or >>) is a quote inside a quote. Put a > on the blank lines around the inner quote so the outer quote carries on after it.",
+  },
+  {
+    q: "Can a blockquote contain lists, headings or code?",
+    a: "Yes. Anything that works at the top level of a document works inside a quote, as long as every line of it starts with >. That includes headings, bulleted and numbered lists, fenced code blocks and nested quotes.",
+  },
+  {
+    q: "How do I add who said it?",
+    a: "Markdown has no attribution syntax. The usual approach is a last quoted paragraph starting with an em dash, like > — Name. It renders as a normal line inside the quote; style it with CSS if you control the output.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Line Breaks and New Lines", href: "/markdown/line-break/", docType: "Markdown" },
+  { title: "Markdown Lists: Numbered, Bulleted and Nested", href: "/markdown/lists/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Quotes and Blockquotes: Syntax and Fixes | Markpdf"
+  canonicalPath="/markdown/quotes/"
+  current="markdown"
+  docType="Markdown"
+  h1="Markdown Quotes: How Blockquotes Work"
+  introText={"To quote text in Markdown, start the line with a greater-than sign: > like this. Every line of the quote can start with >, and a line with only > keeps a multi-paragraph quote together. A quote ends at the first completely blank line, so leave one before the text that should come after it."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Quotes" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="syntax-heading">
+    <h2 id="syntax-heading" class="font-serif text-3xl tracking-tight">The basic blockquote</h2>
+    <p class="mt-4 text-muted-foreground">
+      A blockquote is a paragraph (or several) set off from the main text, usually with an indent and a vertical bar. In
+      Markdown the marker is <code class="font-mono text-[0.9em]">&gt;</code> at the start of the line. It's the same
+      convention email clients use for quoted replies, which is where Markdown borrowed it from.
+    </p>
+    <MdExample md={basic} />
+    <p class="mt-4 text-muted-foreground">
+      Markdown doesn't render quotation marks around a blockquote. If you want visible “ ” marks, type them yourself, or
+      style <code class="font-mono text-[0.9em]">blockquote</code> in CSS when you control the output.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="multi-heading">
+    <h2 id="multi-heading" class="font-serif text-3xl tracking-tight">Quoting more than one paragraph</h2>
+    <p class="mt-4 text-muted-foreground">
+      This is where most multi-line quotes go wrong. The blank line between paragraphs has to be part of the quote too, so
+      it gets a <code class="font-mono text-[0.9em]">&gt;</code> on its own:
+    </p>
+    <MdExample md={multi} label="One quote, two paragraphs" />
+    <p class="mt-6 text-muted-foreground">
+      Leave that middle line truly empty and you get two separate blockquotes. In most styles they look almost the same,
+      but there's a gap in the bar between them, and anything that treats a quote as one unit (a pull-quote style, a quote
+      that should stay on one PDF page) sees two.
+    </p>
+    <MdExample md={split} label="Two quotes, not one" />
+  </section>
+
+  <section class="mt-16" aria-labelledby="lazy-heading">
+    <h2 id="lazy-heading" class="font-serif text-3xl tracking-tight">Why the text after a quote ends up inside it</h2>
+    <p class="mt-4 text-muted-foreground">
+      You only need the <code class="font-mono text-[0.9em]">&gt;</code> on the first line of a paragraph. The CommonMark
+      spec calls the lines after it <em>lazy continuation lines</em>: plain text directly under a quoted line is treated as
+      more of the same quoted paragraph. That's convenient when you paste a long wrapped paragraph and only mark the first
+      line, and it's the reason a sentence you meant to put after the quote ends up inside it:
+    </p>
+    <MdExample md={lazy} label="Failure: no blank line after the quote" />
+    <p class="mt-6 text-muted-foreground">
+      The fix is a blank line. Nothing else ends a blockquote reliably.
+    </p>
+    <MdExample md={lazyFix} label="Fixed" />
+    <p class="mt-4 text-muted-foreground">
+      The same rule catches lists. A list item inside a quote, followed by an unmarked line, keeps that line in the list
+      item, inside the quote. If the source looks right but the output doesn't, look for the missing blank line first.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="nested-heading">
+    <h2 id="nested-heading" class="font-serif text-3xl tracking-tight">Nested quotes</h2>
+    <p class="mt-4 text-muted-foreground">
+      Each extra <code class="font-mono text-[0.9em]">&gt;</code> goes one level deeper. This is how you show a reply to a
+      reply: the client's question inside your own quoted note. The lines that only contain
+      <code class="font-mono text-[0.9em]">&gt;</code> keep the outer quote going around the inner one, so the final
+      sentence is back at the first level.
+    </p>
+    <MdExample md={nested} />
+    <p class="mt-4 text-muted-foreground">
+      <code class="font-mono text-[0.9em]">&gt;&gt;</code> without a space works too. Deeper than two levels is legal but
+      hard to read in plain text, and in a document it usually means the context belongs in a sentence instead.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="rich-heading">
+    <h2 id="rich-heading" class="font-serif text-3xl tracking-tight">Lists, code and emphasis inside a quote</h2>
+    <p class="mt-4 text-muted-foreground">
+      A blockquote can hold any other Markdown: bold text, a heading, a
+      <a href="/markdown/lists/" class="underline underline-offset-4">bulleted or numbered list</a>, even a fenced
+      <a href="/markdown/code-blocks/" class="underline underline-offset-4">code block</a>. Write the content as you
+      normally would, then put <code class="font-mono text-[0.9em]">&gt; </code> in front of every line, including the
+      fence lines and the blank lines between blocks.
+    </p>
+    <MdExample md={rich} label="A quoted change request" />
+    <p class="mt-4 text-muted-foreground">
+      Many editors can do the prefixing for you, with a quote command or a multi-cursor
+      edit at the start of each line. Typing it by hand is where a missing <code class="font-mono text-[0.9em]">&gt;</code>
+      on one fence line breaks the code block.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="attr-heading">
+    <h2 id="attr-heading" class="font-serif text-3xl tracking-tight">Attributing a quote</h2>
+    <p class="mt-4 text-muted-foreground">
+      There's no Markdown syntax for “who said this”. A common pattern is a last quoted paragraph that starts with an em
+      dash. It stays inside the quote and reads as a credit line:
+    </p>
+    <MdExample md={attributed} />
+    <p class="mt-4 text-muted-foreground">
+      If you'd rather the name sat outside the quote, put it on the next line after a blank line, as ordinary text.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Quotes in a client PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      In a proposal or report, blockquotes are most useful for the client's own words: the brief they sent, the
+      requirement you're answering, the acceptance criterion you agreed. Quoting it verbatim shows you're working to their
+      wording, not your paraphrase. In Markpdf a blockquote prints with an accent-coloured bar in your brand colour and
+      italic grey text, as in the examples above, so a quoted requirement stands apart from your response to it without
+      any extra formatting.
+    </p>
+  </section>
+</GuidePage>

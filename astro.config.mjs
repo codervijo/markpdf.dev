@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import sitemap from '@astrojs/sitemap';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
-import { liveGuides } from './src/lib/guides.mjs';
+import { liveGuides, generalGuides, markdownPages } from './src/lib/guides.mjs';
 import { PAGE_UPDATED } from './src/lib/page-dates.mjs';
 
 // lastmod from the guides registry (the same dates the pages show) plus
@@ -12,7 +12,8 @@ import { PAGE_UPDATED } from './src/lib/page-dates.mjs';
 // than a made-up one.
 const guides = liveGuides();
 const LASTMOD = Object.fromEntries(guides.map((g) => [`https://markpdf.dev${g.path}`, g.updated]));
-LASTMOD['https://markpdf.dev/guides/'] = guides.map((g) => g.updated).sort().at(-1);
+LASTMOD['https://markpdf.dev/guides/'] = generalGuides().map((g) => g.updated).sort().at(-1);
+LASTMOD['https://markpdf.dev/markdown/'] = markdownPages().map((g) => g.updated).sort().at(-1);
 for (const [path, date] of Object.entries(PAGE_UPDATED)) LASTMOD[`https://markpdf.dev${path}`] = date;
 
 export default defineConfig({

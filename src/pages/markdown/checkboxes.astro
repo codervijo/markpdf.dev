@@ -1,0 +1,115 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every rendered example below was checked against marked (gfm: true), the
+// renderer Markpdf uses, on 2026-12-08. Rules described as "GFM" follow the
+// GitHub Flavored Markdown spec's task list items extension.
+
+const basic = `- [ ] Draft the scope of work
+- [x] Send the proposal
+- [ ] Book the kickoff call`;
+
+const nested = `- [ ] Launch the site
+  - [x] Point DNS at the new host
+  - [ ] Install the SSL certificate
+- [x] Set up nightly backups`;
+
+const markers = `* [ ] Asterisk marker
++ [x] Plus marker
+
+1. [x] Numbered task
+2. [ ] Second numbered task`;
+
+const broken = `[ ] No list marker in front
+
+-[ ] No space after the dash
+
+- [] Nothing inside the brackets
+
+- [ ]No space after the brackets`;
+
+const inline = `- [x] ~~Invoice on delivery~~ 50% deposit up front
+- [ ] Review the [draft contract](https://example.com/contract)
+- [ ] Run \`npm audit\` before handover`;
+
+const checklist = `## Handover checklist
+
+- [x] Repository transferred to the client's GitHub org
+- [x] Admin passwords rotated
+- [ ] DNS records documented
+- [ ] 30-minute walkthrough booked`;
+
+const faq = [
+  { q: "Why isn't my Markdown checkbox clickable?", a: "In most places a task list is display-only: the renderer draws a checkbox but doesn't write a click back into your file. GitHub is the common exception. In issues, pull requests and comments, people with write access can tick a box and GitHub edits the Markdown for them. Editors such as Obsidian also let you toggle them. In an exported PDF they're always static." },
+  { q: "Is it [x] or [X]?", a: "Either. The GFM spec accepts a lowercase or uppercase x between the brackets, and both render as a ticked box. Lowercase is the convention most people and tools write." },
+  { q: "Can I put checkboxes inside a table?", a: "Not as Markdown task list items. Task lists are list syntax, and table cells can't contain lists, so [x] in a cell stays as literal text. Use a character such as ✓, ✗ or ☐ in the cell instead." },
+  { q: "Can I use a numbered list for tasks?", a: "Yes. 1. [ ] works the same way as - [ ]. Use numbers when the order matters, such as deployment steps that have to happen in sequence." },
+  { q: "Can I use other characters in the brackets, like [-] or [/]?", a: "Not in GitHub Flavored Markdown. Only a space or an x makes a task item. Anything else, such as [-], renders as plain text in brackets. Some note-taking apps and plugins add extra states, but those are app-specific." },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Lists: Numbered, Bulleted and Nested", href: "/markdown/lists/", docType: "Markdown" },
+  { title: "Markdown Strikethrough", href: "/markdown/strikethrough/", docType: "Markdown" },
+  { title: "Markdown Tables", href: "/markdown/tables/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Checkbox: Task Lists and Checklists | Markpdf"
+  canonicalPath="/markdown/checkboxes/"
+  current="markdown"
+  docType="Markdown"
+  h1="Markdown Checkboxes and Task Lists"
+  introText="Write a list item that starts with [ ] for an empty checkbox or [x] for a ticked one: - [ ] Draft the scope, then - [x] Send the proposal. The space inside the empty brackets and the space after them are both required. Task lists are a GitHub Flavored Markdown extension, so they render on GitHub, in most Markdown editors and in Markpdf, but a renderer without that extension shows the brackets as text."
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Checkboxes" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="syntax-heading">
+    <h2 id="syntax-heading" class="font-serif text-3xl tracking-tight">The syntax</h2>
+    <p class="mt-4 text-muted-foreground">A checkbox is an ordinary <a href="/markdown/lists/" class="underline underline-offset-4">list item</a> with a marker at the start of its text: <code class="font-mono text-[0.9em]">[ ]</code> for open, <code class="font-mono text-[0.9em]">[x]</code> for done. The rendered panes on this page show disabled checkboxes, because that's what a document renderer produces. Nothing in the file changes if you click one.</p>
+    <MdExample md={basic} />
+    <p class="mt-4 text-muted-foreground">Any list marker works. Asterisks, plus signs and numbered items all take a checkbox, and numbered tasks are useful when the order matters:</p>
+    <MdExample md={markers} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="nested-heading">
+    <h2 id="nested-heading" class="font-serif text-3xl tracking-tight">Sub-tasks</h2>
+    <p class="mt-4 text-muted-foreground">Nest tasks by indenting the child items so the dash lines up with the parent's text, two spaces under a <code class="font-mono text-[0.9em]">- </code> item. The same <a href="/markdown/indent/" class="underline underline-offset-4">indentation rules as any nested list</a> apply. The parent's box doesn't tick itself when every child is done; each box is independent.</p>
+    <MdExample md={nested} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="fail-heading">
+    <h2 id="fail-heading" class="font-serif text-3xl tracking-tight">Why a checkbox shows up as text</h2>
+    <p class="mt-4 text-muted-foreground">The marker is strict. Each line below is a near miss, and none of them becomes a checkbox:</p>
+    <MdExample md={broken} note="Missing list marker, missing space after the dash, empty brackets, missing space after the brackets." />
+    <p class="mt-4 text-muted-foreground">Read the rendered pane closely: the third and fourth lines are still bullet points, because <code class="font-mono text-[0.9em]">- </code> made them list items, but the brackets didn't qualify as a task marker. The second line isn't even a list item; <code class="font-mono text-[0.9em]">-[</code> without a space is just text. If every checkbox in a document fails, the destination probably doesn't support GFM task lists at all.</p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="inline-heading">
+    <h2 id="inline-heading" class="font-serif text-3xl tracking-tight">Formatting in a task</h2>
+    <p class="mt-4 text-muted-foreground">The text after the box is normal Markdown. Links, inline code and <a href="/markdown/strikethrough/" class="underline underline-offset-4">strikethrough</a> all work, which is handy for showing a plan that changed rather than deleting it:</p>
+    <MdExample md={inline} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="where-heading">
+    <h2 id="where-heading" class="font-serif text-3xl tracking-tight">Where you can tick them</h2>
+    <ul class="mt-4 list-disc pl-6 space-y-2 text-muted-foreground">
+      <li><strong class="text-foreground">GitHub issues, pull requests and comments:</strong> clickable for anyone who can edit the text. GitHub rewrites <code class="font-mono text-[0.9em]">[ ]</code> to <code class="font-mono text-[0.9em]">[x]</code> in the source for you.</li>
+      <li><strong class="text-foreground">Markdown editors and note apps:</strong> many let you toggle a box in their preview. Obsidian does, for example. Check your editor's documentation rather than assuming.</li>
+      <li><strong class="text-foreground">Static output (a rendered README, an HTML export, a PDF):</strong> display only. To change a box, edit the brackets in the source.</li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Checklists in a client PDF</h2>
+    <p class="mt-4 text-muted-foreground">A task list is a good way to show a client where a project stands: what's handed over, what's still open. In Markpdf the list renders without bullet points, one box per line, ticked or empty as in your source, and the PDF freezes that state on the day you export it. Re-export after you tick the remaining items.</p>
+    <MdExample md={checklist} />
+  </section>
+</GuidePage>

@@ -1,0 +1,176 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Rendered panes: Markpdf's renderer (marked, GFM). Block-structure cases were
+// also run through micromark (CommonMark) on 2026-12-08 with matching results;
+// the table case is GFM-only, so it was checked with marked.
+
+const codeByAccident = `Intro paragraph.
+
+    This line was meant to be indented.`;
+
+const lazyIndent = `Intro paragraph.
+    This line was meant to be indented.`;
+
+const underItem = `- Deliverables
+
+  The audit report and a one-hour
+  walkthrough call.
+
+- Timeline`;
+
+const codeUnderItem = `- Run the build:
+
+      npm run build`;
+
+const nbsp = `&nbsp;&nbsp;&nbsp;&nbsp;Indented with four non-breaking spaces`;
+
+const htmlIndent = `<div style="padding-left: 2em">Indented with HTML and CSS</div>`;
+
+const tableInList = `- Results
+
+  | Metric | Value  |
+  |--------|--------|
+  | p95    | 120 ms |`;
+
+const faq = [
+  {
+    q: "Why did my indented text turn into a code block?",
+    a: "Four or more spaces (or a tab) at the start of a line that follows a blank line make an indented code block in CommonMark: monospace, no formatting. Remove the indent, or use one of the visual-indent methods on this page if you want the text shifted to the right.",
+  },
+  {
+    q: "How do I indent a paragraph in Markdown?",
+    a: "Markdown has no paragraph-indent syntax; leading spaces on a normal paragraph are ignored. For a visible indent, start the line with &nbsp; entities, wrap it in an HTML element with padding, or, if you control the stylesheet, set text-indent or a margin there.",
+  },
+  {
+    q: "How do I indent a bullet point?",
+    a: "Indent it under the item above so it lines up with that item's text: two spaces under a - bullet, three under a 1. item. That makes it a nested sub-item. Fewer spaces and it stays at the top level.",
+  },
+  {
+    q: "Can I use tabs instead of spaces?",
+    a: "Yes, for structure. CommonMark treats a tab as moving to the next multiple of four columns, so one tab at the start of a line counts as four spaces. Mixing tabs and spaces in the same list is where nesting gets hard to predict, so pick one.",
+  },
+  {
+    q: "Can I indent a table or an image?",
+    a: "Not on its own: a table indented by four spaces becomes a code block showing the raw pipes. Put it inside a list item instead, indented to the item's text, and it's indented along with the list. Otherwise use HTML or a stylesheet.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Lists: Numbered, Bulleted and Nested", href: "/markdown/lists/", docType: "Markdown" },
+  { title: "Markdown Code Blocks", href: "/markdown/code-blocks/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Indent: Nesting, Code Blocks, Spacing | Markpdf"
+  canonicalPath="/markdown/indent/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Indent Text in Markdown"
+  introText={"Markdown has no indent command. Indentation is structural: it nests content under a list item, and four spaces before a line (after a blank line) turn it into a code block, which is why indenting a paragraph usually goes wrong. For a purely visual indent, use &nbsp; entities or an HTML element with padding."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Indent" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="means-heading">
+    <h2 id="means-heading" class="font-serif text-3xl tracking-tight">What indentation means in Markdown</h2>
+    <p class="mt-4 text-muted-foreground">
+      In a word processor, indenting a paragraph moves it to the right. In Markdown, leading spaces are syntax, and they
+      mean one of three things depending on where they are:
+    </p>
+    <ul class="mt-4 space-y-2 text-muted-foreground list-disc pl-5">
+      <li><strong class="text-foreground">Under a list item:</strong> the indented content belongs to that item (a sub-list, a second paragraph, a code sample).</li>
+      <li><strong class="text-foreground">Four or more spaces after a blank line, outside a list:</strong> an indented code block.</li>
+      <li><strong class="text-foreground">One to three spaces before a normal paragraph:</strong> nothing. They're dropped.</li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      So there's no way to indent a plain paragraph with spaces alone. Every “Markdown indent” fix is either using that
+      structure on purpose, or stepping outside Markdown into HTML.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="code-heading">
+    <h2 id="code-heading" class="font-serif text-3xl tracking-tight">Why four spaces turn text into a code block</h2>
+    <p class="mt-4 text-muted-foreground">
+      Before fenced code blocks existed, the original Markdown marked code by indenting it four spaces, and CommonMark
+      kept the rule. So a paragraph you indent with the Tab key or four spaces, after a blank line, comes out in monospace
+      with any bold, links or line wrapping switched off:
+    </p>
+    <MdExample md={codeByAccident} label="Failure: an indented paragraph becomes code" />
+    <p class="mt-6 text-muted-foreground">
+      Without the blank line, the indented line is a lazy continuation of the paragraph above. The spaces are thrown away
+      and the text joins the previous line, so you get no indent at all:
+    </p>
+    <MdExample md={lazyIndent} label="No blank line: the indent just disappears" />
+    <p class="mt-4 text-muted-foreground">
+      If you do want a code block, a fenced block with three backticks is clearer than relying on indentation; the
+      <a href="/markdown/code-blocks/" class="underline underline-offset-4">code blocks guide</a> covers both.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="list-heading">
+    <h2 id="list-heading" class="font-serif text-3xl tracking-tight">Indenting under a list item</h2>
+    <p class="mt-4 text-muted-foreground">
+      This is the indentation Markdown is built around. Content indented to line up with an item's text becomes part of
+      that item. The marker sets the column: two spaces under <code class="font-mono text-[0.9em]">- </code>, three
+      under <code class="font-mono text-[0.9em]">1. </code>, four under <code class="font-mono text-[0.9em]">10. </code>.
+      Indented bullets become a <a href="/markdown/lists/" class="underline underline-offset-4">nested list</a>; an
+      indented paragraph becomes a second paragraph of the item:
+    </p>
+    <MdExample md={underItem} />
+    <p class="mt-6 text-muted-foreground">
+      The four-space code rule still applies inside the item, counted from the item's text column. Under a
+      <code class="font-mono text-[0.9em]">- </code> bullet that's 2 + 4 = 6 spaces for an indented code block:
+    </p>
+    <MdExample md={codeUnderItem} />
+    <p class="mt-6 text-muted-foreground">
+      The same trick indents things Markdown otherwise can't. A table on its own can't be indented (four spaces turn it
+      into a code block of pipes), but a table inside a list item is indented with the item:
+    </p>
+    <MdExample md={tableInList} label="An indented table, via a list item" />
+  </section>
+
+  <section class="mt-16" aria-labelledby="visual-heading">
+    <h2 id="visual-heading" class="font-serif text-3xl tracking-tight">A visual indent for ordinary text</h2>
+    <p class="mt-4 text-muted-foreground">
+      When you just want a line shifted right, with no structural meaning, you have to step outside Markdown syntax.
+      Two options work wherever HTML is allowed:
+    </p>
+    <h3 class="mt-8 font-medium text-lg">Non-breaking spaces</h3>
+    <p class="mt-2 text-muted-foreground">
+      <code class="font-mono text-[0.9em]">&amp;nbsp;</code> is a space that isn't collapsed or stripped, so four of
+      them make a four-space indent. It's quick for a single line; it gets messy across a whole paragraph, because only
+      the first line is indented.
+    </p>
+    <MdExample md={nbsp} />
+    <h3 class="mt-10 font-medium text-lg">An HTML block with padding</h3>
+    <p class="mt-2 text-muted-foreground">
+      For a block that should sit inset, a <code class="font-mono text-[0.9em]">&lt;div&gt;</code> with left padding
+      indents every line. Markdown inside an HTML block isn't processed unless there's a blank line after the opening tag,
+      so keep it to plain text or write the formatting in HTML too. Sites that sanitize user HTML may strip the style.
+    </p>
+    <MdExample md={htmlIndent} />
+    <p class="mt-6 text-muted-foreground">
+      A <a href="/markdown/quotes/" class="underline underline-offset-4">blockquote</a> also indents, and it's tempting
+      to use one for that alone. It works, but a blockquote is styled and read as quoted material, so use it for quotes
+      and callouts, not as a margin.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Indentation in an exported PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      An accidental code block is easy to miss in your editor and obvious in a client PDF: one paragraph suddenly set in a
+      monospace font on a dark panel. Markpdf's preview uses the same renderer as the export, so a quick scroll through it
+      before exporting catches stray four-space indents. Nested list content is laid out with the list's own indentation,
+      so a sub-point or a table under a deliverable lines up with that deliverable on the page.
+    </p>
+  </section>
+</GuidePage>

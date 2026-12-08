@@ -1,0 +1,167 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import MdExample from "@/components/MdExample.astro";
+import { markdownPages, formatMonthYear } from "@/lib/guides.mjs";
+
+const SITE = "https://markpdf.dev";
+const pageUrl = `${SITE}/markdown/`;
+const title = "Markdown Syntax Guide: Every Element With Examples | Markpdf";
+const description =
+  "Markdown syntax with rendered examples: quotes, line breaks, lists, tables, links, checkboxes, code blocks, comments, and where renderers disagree.";
+
+const pages = markdownPages();
+
+// One-line syntax summary per page, shown in the quick-reference table.
+const quick = {
+  "/markdown/quotes/": { syntax: "> quoted text", what: "Blockquote" },
+  "/markdown/line-break/": { syntax: "end a line with two spaces or \\", what: "Line break inside a paragraph" },
+  "/markdown/lists/": { syntax: "1. item  /  - item", what: "Numbered and bulleted lists" },
+  "/markdown/tables/": { syntax: "| a | b |\n|---|---|", what: "Table (GFM)" },
+  "/markdown/comments/": { syntax: "<!-- hidden -->", what: "Comment (not rendered)" },
+  "/markdown/links/": { syntax: "[text](https://…)", what: "Link" },
+  "/markdown/checkboxes/": { syntax: "- [ ] task  /  - [x] done", what: "Task list (GFM)" },
+  "/markdown/strikethrough/": { syntax: "~~struck~~", what: "Strikethrough (GFM)" },
+  "/markdown/indent/": { syntax: "indent under a list item", what: "Nested content" },
+  "/markdown/code-blocks/": { syntax: "```js … ```", what: "Fenced code block" },
+};
+
+const sample = `## Kickoff notes
+
+> Ship the audit by **Friday**.
+
+1. Confirm scope
+2. Book the call
+   - Tuesday or Wednesday
+
+| Owner | Task      | Done |
+|-------|-----------|:----:|
+| Ana   | Scope doc |  ✓   |
+
+- [x] Contract signed
+- [ ] ~~Invoice~~ Deposit received`;
+
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      description,
+      isPartOf: { "@id": `${SITE}/#website` },
+      mainEntity: { "@id": `${pageUrl}#list` },
+      breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Markdown", item: pageUrl },
+      ],
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${pageUrl}#list`,
+      itemListElement: pages.map((g, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: g.title,
+        url: `${SITE}${g.path}`,
+      })),
+    },
+  ],
+};
+---
+
+<Layout title={title} description={description}>
+  <div class="min-h-screen bg-background text-foreground">
+    <SiteHeader current="markdown" />
+
+    <main class="mx-auto max-w-5xl px-6 py-16">
+      <nav class="text-xs text-muted-foreground mb-6" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-foreground">Home</a><span class="mx-1">/</span><span>Markdown</span>
+      </nav>
+      <div class="max-w-2xl">
+        <h1 class="font-serif text-4xl md:text-6xl leading-tight tracking-tight">Markdown syntax, with what it actually renders</h1>
+        <p class="mt-5 text-base md:text-lg text-muted-foreground">
+          Markdown is plain text with punctuation that means something: <code class="font-mono text-[0.9em]">#</code> for a heading,
+          <code class="font-mono text-[0.9em]">&gt;</code> for a quote, <code class="font-mono text-[0.9em]">-</code> for a list item.
+          The core rules come from CommonMark; tables, task lists and strikethrough are GitHub Flavored Markdown (GFM) extensions
+          that most tools now support, but not all. Each page below shows the syntax, the rendered result, and the cases where
+          the same text comes out differently.
+        </p>
+      </div>
+
+      <section class="mt-12" aria-labelledby="quick-heading">
+        <h2 id="quick-heading" class="font-serif text-3xl tracking-tight">Quick reference</h2>
+        <div class="mt-6 overflow-x-auto rounded-lg border border-border">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/40 text-left">
+              <tr><th class="p-3 font-medium">Element</th><th class="p-3 font-medium">Syntax</th><th class="p-3 font-medium">Full guide</th></tr>
+            </thead>
+            <tbody>
+              {pages.map((g) => (
+                <tr class="border-t border-border align-top">
+                  <td class="p-3">{quick[g.path]?.what}</td>
+                  <td class="p-3"><code class="font-mono text-[13px] whitespace-pre">{quick[g.path]?.syntax}</code></td>
+                  <td class="p-3"><a href={g.path} class="underline underline-offset-4">{g.title}</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="mt-16 max-w-3xl" aria-labelledby="sample-heading">
+        <h2 id="sample-heading" class="font-serif text-3xl tracking-tight">One document, most of the syntax</h2>
+        <p class="mt-4 text-muted-foreground">
+          The right-hand side is rendered by the same Markdown engine Markpdf uses for its PDFs (GitHub Flavored Markdown), so
+          it's what this text looks like in a finished document.
+        </p>
+        <MdExample md={sample} />
+      </section>
+
+      <section class="mt-16 max-w-3xl" aria-labelledby="flavor-heading">
+        <h2 id="flavor-heading" class="font-serif text-3xl tracking-tight">Why the same Markdown renders differently</h2>
+        <p class="mt-4 text-muted-foreground">
+          The original 2004 Markdown description left edge cases open, so early tools filled them in differently. CommonMark
+          (2014) pinned down the core: how lists nest, when a line break counts, what ends a blockquote. GitHub Flavored Markdown is
+          CommonMark plus tables, task lists, strikethrough and bare-URL autolinks. Most editors, static site generators and
+          converters now follow one of the two, which is why the guides here state which one a rule comes from. When something
+          renders in your editor but not on the destination, a missing GFM extension is the usual cause.
+        </p>
+      </section>
+
+      <section class="mt-16" aria-labelledby="all-heading">
+        <h2 id="all-heading" class="font-serif text-3xl tracking-tight">All Markdown guides</h2>
+        <ul class="mt-6 grid sm:grid-cols-2 gap-5">
+          {pages.map((g) => (
+            <li>
+              <a
+                href={g.path}
+                class="flex flex-col h-full rounded-xl border border-border bg-card p-6 hover:border-foreground/30 hover:shadow-[0_20px_60px_-40px_rgba(15,23,42,0.25)] transition-all"
+              >
+                <h3 class="font-serif text-xl leading-snug">{g.title}</h3>
+                <p class="mt-2 text-sm text-muted-foreground flex-1">{g.description}</p>
+                <span class="mt-4 text-xs text-muted-foreground">Updated <time datetime={g.updated}>{formatMonthYear(g.updated)}</time></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="mt-16 border-t border-border pt-10 max-w-3xl" aria-labelledby="pdf-heading">
+        <h2 id="pdf-heading" class="font-serif text-2xl">Turning the Markdown into a PDF</h2>
+        <p class="mt-3 text-muted-foreground leading-relaxed">
+          Once the document reads right, <a href="/" class="underline underline-offset-4">Markpdf</a> exports it as a branded PDF.
+          To do it yourself on the command line, the <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">Pandoc guide</a>
+          has the commands and the errors you'll hit.
+        </p>
+      </section>
+    </main>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+</Layout>

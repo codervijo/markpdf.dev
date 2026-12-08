@@ -1,0 +1,192 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every example below was run through src/lib/markdown.ts (marked, GFM) on
+// 2026-12-08; the "Renders as" panes are that output, generated at build time.
+
+const FENCE = "```";
+
+const fenced = `${FENCE}js
+const total = hours * rate;
+console.log(total);
+${FENCE}`;
+
+const inlineCode = "Run `pnpm install`, then open `config.yml`.";
+
+const backtickInline = "Wrap it in two backticks: `` `npm test` `` shows the backticks.";
+
+const nestedFence = `${FENCE}${FENCE.slice(0, 1)}md
+${FENCE}bash
+pnpm build
+${FENCE}
+${FENCE}${FENCE.slice(0, 1)}`;
+
+const indented = `Paragraph text.
+
+    const total = hours * rate;`;
+
+const indentedFail = `Paragraph text.
+    const total = hours * rate;`;
+
+const listGood = `1. Install the dependencies:
+
+   ${FENCE}bash
+   pnpm install
+   ${FENCE}
+2. Start the dev server.`;
+
+const listBad = `1. Install the dependencies:
+${FENCE}bash
+pnpm install
+${FENCE}
+2. Start the dev server.`;
+
+const unclosed = `${FENCE}bash
+pnpm install
+
+## Next steps
+
+Deploy the site.`;
+
+const faq = [
+  {
+    q: "How do I get syntax highlighting in a Markdown code block?",
+    a: "Put the language name straight after the opening fence: ```python, ```js, ```bash, ```diff. The renderer adds it to the HTML as a class (language-python and so on), and a highlighter colours the code from that. Whether colours appear depends on the platform: GitHub highlights fenced blocks with a language, while a plain Markdown converter only adds the class.",
+  },
+  {
+    q: "Should I use three backticks or four spaces?",
+    a: "Three backticks (a fenced block). Fences can carry a language for highlighting, don't need every line indented, and survive copy-paste. Indented blocks are the older form; they need a blank line before them and are easy to trigger by accident.",
+  },
+  {
+    q: "Can I use tildes instead of backticks?",
+    a: "Yes. ~~~ fences work the same way as ``` fences, including the language name. They're useful when the code itself contains lines of backticks, because a ~~~ fence is only closed by tildes.",
+  },
+  {
+    q: "How do I show a code block inside a code block?",
+    a: "Make the outer fence longer than any fence inside it. Four backticks around a block that contains three-backtick fences shows the inner fences as text. The example above does exactly that.",
+  },
+  {
+    q: "Why does my code block break my numbered list?",
+    a: "The fence isn't indented to the list item's text. Indent the fence and its contents by the width of the marker (three spaces after 1.), and leave a blank line before it. Otherwise the list ends, the code block sits outside it, and the next item starts a new list.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "How to Indent in Markdown", href: "/markdown/indent/", docType: "Markdown" },
+  { title: "Markdown Lists", href: "/markdown/lists/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Code Block: Fenced, Inline and Indented | Markpdf"
+  canonicalPath="/markdown/code-blocks/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Write Code Blocks in Markdown"
+  introText="Put three backticks (```) on the line before the code and on the line after it. Add a language name after the opening backticks, as in ```js, to get syntax highlighting where the platform supports it. For code inside a sentence, wrap it in single backticks: `npm install`. Indenting every line by four spaces also makes a code block, but fences are clearer and less error-prone."
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Code blocks" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="fenced-heading">
+    <h2 id="fenced-heading" class="font-serif text-3xl tracking-tight">Fenced code blocks</h2>
+    <p class="mt-4 text-muted-foreground">
+      A fence is three or more backticks, or three or more tildes, on a line of its own. Everything up to the closing fence is
+      shown exactly as typed: no bold, no links, no HTML. Characters like <code class="font-mono text-[0.9em]">&lt;</code> and
+      <code class="font-mono text-[0.9em]">*</code> need no escaping. The word after the opening fence is the language label.
+    </p>
+    <MdExample
+      md={fenced}
+      note={`The HTML is <pre><code class="language-js">. That class is what a highlighter keys on. This renderer adds the class but doesn't colour the code itself.`}
+    />
+    <p class="mt-4 text-muted-foreground">
+      A fence doesn't need a blank line before it; it can follow a paragraph directly. Common labels are
+      <code class="font-mono text-[0.9em]">bash</code>, <code class="font-mono text-[0.9em]">json</code>,
+      <code class="font-mono text-[0.9em]">yaml</code>, <code class="font-mono text-[0.9em]">python</code>,
+      <code class="font-mono text-[0.9em]">sql</code> and <code class="font-mono text-[0.9em]">diff</code>. The label is free text, so
+      a misspelt one (<code class="font-mono text-[0.9em]">javscript</code>) fails silently: no error, just no colours.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="inline-heading">
+    <h2 id="inline-heading" class="font-serif text-3xl tracking-tight">Inline code</h2>
+    <p class="mt-4 text-muted-foreground">
+      Single backticks mark code inside a sentence: commands, file names, config keys, values. Like a fenced block, the
+      contents are literal, so <code class="font-mono text-[0.9em]">`&lt;div&gt;`</code> shows the tag instead of creating one.
+    </p>
+    <MdExample md={inlineCode} />
+    <p class="mt-4 text-muted-foreground">
+      To show a backtick inside inline code, wrap it in a longer run of backticks than it contains. Put a space inside the
+      outer backticks when the code starts or ends with a backtick; the renderer strips one space from each side.
+    </p>
+    <MdExample md={backtickInline} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="nested-heading">
+    <h2 id="nested-heading" class="font-serif text-3xl tracking-tight">Showing Markdown fences inside a code block</h2>
+    <p class="mt-4 text-muted-foreground">
+      Documentation about Markdown, or a README that shows how to write a README, needs fences that display as text. A fence
+      only closes on a run at least as long as the one that opened it, so open with four backticks and the three-backtick
+      lines inside are plain content:
+    </p>
+    <MdExample md={nestedFence} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="indented-heading">
+    <h2 id="indented-heading" class="font-serif text-3xl tracking-tight">Indented code blocks, and when they misfire</h2>
+    <p class="mt-4 text-muted-foreground">
+      The original Markdown form is four spaces (or a tab) before every line, after a blank line:
+    </p>
+    <MdExample md={indented} />
+    <p class="mt-4 text-muted-foreground">
+      Without the blank line, the indented line is just a continuation of the paragraph above it. The spaces are dropped and
+      the code runs into the text:
+    </p>
+    <MdExample md={indentedFail} />
+    <p class="mt-4 text-muted-foreground">
+      The opposite accident is more common: a paragraph indented by four spaces for looks becomes a code block. That's covered
+      in <a href="/markdown/indent/" class="underline underline-offset-4">how to indent in Markdown</a>.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="list-heading">
+    <h2 id="list-heading" class="font-serif text-3xl tracking-tight">Code blocks inside lists</h2>
+    <p class="mt-4 text-muted-foreground">
+      Step-by-step instructions are where code blocks break most often. To belong to a list item, the fence has to be indented
+      to the item's text: three spaces after <code class="font-mono text-[0.9em]">1.</code>, two after <code class="font-mono text-[0.9em]">-</code>.
+    </p>
+    <MdExample md={listGood} label="Indented under the item: one list, code inside step 1" />
+    <MdExample
+      md={listBad}
+      label="Not indented: the list splits"
+      note={`The fence at column 0 closes the list. The code sits outside it, and “2.” starts a second list (the HTML gets start="2"). In a PDF that shows up as a gap and a broken indent.`}
+    />
+  </section>
+
+  <section class="mt-16" aria-labelledby="unclosed-heading">
+    <h2 id="unclosed-heading" class="font-serif text-3xl tracking-tight">A fence that's never closed</h2>
+    <p class="mt-4 text-muted-foreground">
+      If the closing fence is missing, the block runs to the end of the document and swallows headings and paragraphs as code.
+      When half a document suddenly turns monospace, look for the last opening fence above the point where it starts:
+    </p>
+    <MdExample md={unclosed} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Code blocks in a PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      In a PDF, a code block keeps its line breaks and spacing, and long lines are the risk: a 140-character command can run off a
+      narrow page. Break long commands with the shell's line continuation (<code class="font-mono text-[0.9em]">\</code> at the end of a line)
+      before exporting. <a href="/" class="underline underline-offset-4">Markpdf</a> sets code in a monospaced font on a shaded block
+      and doesn't colour it by language, which keeps technical appendices legible in print and in greyscale. If you're producing
+      the PDF yourself, the <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">Pandoc guide</a> covers
+      the command-line route.
+    </p>
+  </section>
+</GuidePage>

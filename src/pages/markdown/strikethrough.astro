@@ -1,0 +1,117 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every rendered example below was checked against marked (gfm: true), the
+// renderer Markpdf uses, on 2026-12-08. "GFM" statements follow the GitHub
+// Flavored Markdown spec's strikethrough extension.
+
+const basic = `Fixed fee: ~~$4,800~~ $4,200 after removing the CMS migration.`;
+
+const tildes = `~~Two tildes~~ is the portable form.
+~One tilde~ also works here.`;
+
+const spaces = `~~ spaces inside ~~ don't strike.
+~~no spaces inside~~ does.`;
+
+const triple = `~~~Three tildes at the start of a line~~~`;
+
+const paragraphs = `~~This sentence and
+the next line are struck.~~
+
+~~But a strike can't cross
+
+into a new paragraph.~~`;
+
+const literal = `Type \`~~text~~\` to strike text.
+\\~~This stays literal too.~~`;
+
+const html = `<del>Removed in v2</del> and <s>no longer accurate</s>`;
+
+const scope = `## Scope changes (rev. 2)
+
+- ~~Custom CMS theme~~ Using the stock theme instead
+- ~~Two rounds of revisions~~ **Three** rounds of revisions
+- Launch date: ~~March 3~~ March 17`;
+
+const faq = [
+  { q: "Is strikethrough part of standard Markdown?", a: "No. The original Markdown and core CommonMark have no strikethrough. It comes from GitHub Flavored Markdown, which most editors, GitHub and Markpdf support. In a renderer without the extension, ~~text~~ shows up with the tildes in place." },
+  { q: "Should I use one tilde or two?", a: "Two. The GFM spec accepts one or two, and Markpdf renders both, but some Markdown dialects use single tildes for subscript (H~2~O). Double tildes mean strikethrough wherever strikethrough is supported." },
+  { q: "How do I strike through text where ~~ doesn't work?", a: "Use HTML: <del>text</del> (deleted text) or <s>text</s> (no longer accurate). Both render struck through in renderers that allow inline HTML. If HTML is stripped too, you're left with writing the old text in brackets or plain prose." },
+  { q: "How do I strike through a whole list item or table cell?", a: "Wrap the item's text in tildes: - ~~Old task~~. The list marker stays outside the tildes. In a table, put the tildes inside the cell: | ~~$400~~ |. A strike can't span several list items or cells; wrap each one." },
+  { q: "How do I show ~~ without striking the text?", a: "Put it in inline code (`~~text~~`) or escape the first tilde with a backslash (\\~~text~~). Both render the tildes as ordinary characters." },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Checkboxes and Task Lists", href: "/markdown/checkboxes/", docType: "Markdown" },
+  { title: "Markdown Tables", href: "/markdown/tables/", docType: "Markdown" },
+  { title: "Markdown Code Blocks", href: "/markdown/code-blocks/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Strikethrough: Syntax, Tildes and Fixes | Markpdf"
+  canonicalPath="/markdown/strikethrough/"
+  current="markdown"
+  docType="Markdown"
+  h1="Markdown Strikethrough"
+  introText="To strike through text in Markdown, wrap it in two tildes on each side: ~~old price~~ renders as old price with a line through it. There must be no space just inside the tildes. Strikethrough is a GitHub Flavored Markdown extension, not core Markdown, so where it isn't supported, use the HTML tag <del>text</del> instead."
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Strikethrough" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="syntax-heading">
+    <h2 id="syntax-heading" class="font-serif text-3xl tracking-tight">The syntax</h2>
+    <p class="mt-4 text-muted-foreground">Put <code class="font-mono text-[0.9em]">~~</code> directly before the first character and directly after the last one. It works mid-sentence and mid-word, and next to other formatting. The renderer turns it into an HTML <code class="font-mono text-[0.9em]">&lt;del&gt;</code> element.</p>
+    <MdExample md={basic} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="tilde-heading">
+    <h2 id="tilde-heading" class="font-serif text-3xl tracking-tight">One tilde or two</h2>
+    <p class="mt-4 text-muted-foreground">The GFM spec allows a matching pair of one or two tildes, and Markpdf renders both the same way:</p>
+    <MdExample md={tildes} />
+    <p class="mt-4 text-muted-foreground">Write two anyway. Some Markdown dialects read a single tilde pair as subscript, so <code class="font-mono text-[0.9em]">~text~</code> can come out as small lowered text instead of struck text, depending on where the file ends up. Two tildes has one meaning everywhere strikethrough exists.</p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="fail-heading">
+    <h2 id="fail-heading" class="font-serif text-3xl tracking-tight">When the strike doesn't appear</h2>
+
+    <h3 class="mt-8 font-serif text-2xl">Spaces just inside the tildes</h3>
+    <p class="mt-3 text-muted-foreground">Strikethrough follows the same rule as <code class="font-mono text-[0.9em]">**bold**</code>: the opening tildes need text immediately after them, and the closing tildes need text immediately before. A space on either side and the tildes print as they are.</p>
+    <MdExample md={spaces} />
+
+    <h3 class="mt-8 font-serif text-2xl">Three tildes at the start of a line</h3>
+    <p class="mt-3 text-muted-foreground">This one surprises people. Three or more tildes at the start of a line open a <a href="/markdown/code-blocks/" class="underline underline-offset-4">fenced code block</a>, the same as three backticks. Here the text after the tildes is read as the code block's language name, and the rest of the document is swallowed into the block:</p>
+    <MdExample md={triple} note="The rendered pane is an empty code block. The text after the opening tildes became its info string, the slot normally used for a language name." />
+
+    <h3 class="mt-8 font-serif text-2xl">Striking across paragraphs</h3>
+    <p class="mt-3 text-muted-foreground">A strike can run across a <a href="/markdown/line-break/" class="underline underline-offset-4">line break</a> inside one paragraph, but a blank line ends it. To strike two paragraphs, wrap each one separately.</p>
+    <MdExample md={paragraphs} />
+
+    <h3 class="mt-8 font-serif text-2xl">The renderer doesn't support it</h3>
+    <p class="mt-3 text-muted-foreground">If <code class="font-mono text-[0.9em]">~~text~~</code> works in your editor's preview but prints tildes on the destination, the destination isn't running the GFM strikethrough extension. Switch to the HTML tags below, which work wherever inline HTML is allowed.</p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="html-heading">
+    <h2 id="html-heading" class="font-serif text-3xl tracking-tight">The HTML fallback</h2>
+    <p class="mt-4 text-muted-foreground">HTML has two tags that render with a line through the text. <code class="font-mono text-[0.9em]">&lt;del&gt;</code> marks text that was removed, which is what Markdown's tildes produce. <code class="font-mono text-[0.9em]">&lt;s&gt;</code> marks text that's no longer accurate or relevant. They look the same in most stylesheets; pick by meaning.</p>
+    <MdExample md={html} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="literal-heading">
+    <h2 id="literal-heading" class="font-serif text-3xl tracking-tight">Showing the tildes instead</h2>
+    <p class="mt-4 text-muted-foreground">To write about the syntax, or to show a tilde pair for any other reason, put it in inline code or escape the first tilde with a backslash:</p>
+    <MdExample md={literal} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Struck-through text in a revised proposal</h2>
+    <p class="mt-4 text-muted-foreground">Strikethrough is useful in client documents because it shows a change without hiding it. When a scope or price moves between drafts, striking the old figure next to the new one lets the client see exactly what changed, without comparing two PDFs. Markpdf prints struck text in a lighter grey with the line through it, so the current figure stays the one that reads first.</p>
+    <MdExample md={scope} />
+  </section>
+</GuidePage>

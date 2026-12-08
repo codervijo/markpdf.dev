@@ -1,0 +1,202 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Rendered panes: Markpdf's renderer (marked, GFM). Every case was also run
+// through micromark (CommonMark) on 2026-12-08 and produced the same structure.
+
+const numbered = `1. Draft the scope
+2. Review it with the client
+3. Send the proposal`;
+
+const allOnes = `1. Draft the scope
+1. Review it with the client
+1. Send the proposal`;
+
+const startAt = `3. Third item
+4. Fourth item`;
+
+const bullets = `- Scope
+- Timeline
+- Budget`;
+
+const mixedBullets = `- Scope
+- Timeline
+* Budget`;
+
+const nested = `1. Discovery
+   - Stakeholder interviews
+   - Analytics audit
+2. Build
+   1. Design system
+   2. Pages`;
+
+const nestedBad = `1. Discovery
+  - Stakeholder interviews
+2. Build`;
+
+const restart = `1. Install the CLI
+
+Run it once to log in.
+
+1. Create a project`;
+
+const restartFix = `1. Install the CLI
+
+   Run it once to log in.
+
+2. Create a project`;
+
+const interrupt = `The plan:
+3. Draft
+4. Send`;
+
+const faq = [
+  {
+    q: "Why does my numbered list restart at 1?",
+    a: "Something between two items ended the list: a paragraph, a code block or an image that isn't indented under the previous item. The next item then starts a new list. Indent the in-between content to line up with the item's text (three spaces under 1.), with blank lines around it, and it becomes part of the item.",
+  },
+  {
+    q: "Do the numbers in a Markdown list have to be in order?",
+    a: "No. Only the first number matters: it sets where the list starts. After that the renderer counts up by one, whatever you typed. Writing 1. on every line is a common habit because reordering items never leaves the numbers wrong.",
+  },
+  {
+    q: "How many spaces do I need to indent a nested list?",
+    a: "Enough to line up with the text of the parent item. That's 2 spaces under a - bullet, 3 under 1., and 4 under 10. Fewer than that and the line is treated as a new list at the top level instead of a sub-list.",
+  },
+  {
+    q: "Should I use -, * or + for bullets?",
+    a: "Any of them; they render the same. Pick one and stick to it within a list, because switching characters mid-list starts a new list. Using a different character for each nesting level is fine, since each level is its own list.",
+  },
+  {
+    q: "How do I start a numbered list at a number other than 1?",
+    a: "Type that number on the first item, such as 3. or 0. The renderer keeps it as the start value. Note that a list starting with anything other than 1 can't begin directly under a line of text; leave a blank line before it.",
+  },
+  {
+    q: "Why is there extra space between my list items?",
+    a: "A blank line between any two items makes the whole list loose: each item is wrapped in a paragraph, which adds paragraph spacing. Remove the blank lines between items for a tight list.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "How to Indent in Markdown", href: "/markdown/indent/", docType: "Markdown" },
+  { title: "Markdown Checkboxes and Task Lists", href: "/markdown/checkboxes/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Numbered List, Bullets and Nested Lists | Markpdf"
+  canonicalPath="/markdown/lists/"
+  current="markdown"
+  docType="Markdown"
+  h1="Markdown Lists: Numbered, Bullet and Nested"
+  introText={"Start each line with a number and a period (1.) for a numbered list, or with -, * or + for a bullet list. Only the first number counts: the renderer numbers the rest itself. To nest a list, indent the sub-items so they line up with the text of the item above: two spaces under a bullet, three under 1."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Lists" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="numbered-heading">
+    <h2 id="numbered-heading" class="font-serif text-3xl tracking-tight">Numbered lists</h2>
+    <p class="mt-4 text-muted-foreground">
+      A number, a period and a space make an ordered list item. A closing parenthesis works too
+      (<code class="font-mono text-[0.9em]">1)</code>), though the period is far more common.
+    </p>
+    <MdExample md={numbered} />
+    <p class="mt-6 text-muted-foreground">
+      The numbers you type after the first are ignored. This list renders exactly like the one above, which is why many
+      people write <code class="font-mono text-[0.9em]">1.</code> on every line: move an item and nothing needs
+      renumbering.
+    </p>
+    <MdExample md={allOnes} label="All 1s, still 1–2–3" />
+    <p class="mt-6 text-muted-foreground">
+      The first number does matter. It becomes the list's starting value, so a list can continue from an earlier one or
+      start at zero.
+    </p>
+    <MdExample md={startAt} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="bullet-heading">
+    <h2 id="bullet-heading" class="font-serif text-3xl tracking-tight">Bullet lists</h2>
+    <p class="mt-4 text-muted-foreground">
+      <code class="font-mono text-[0.9em]">-</code>, <code class="font-mono text-[0.9em]">*</code> and
+      <code class="font-mono text-[0.9em]">+</code> all make a bullet item. The character you choose has no effect on the
+      bullet's shape; that comes from the stylesheet.
+    </p>
+    <MdExample md={bullets} />
+    <p class="mt-6 text-muted-foreground">
+      What the character does affect is which list an item belongs to. Changing it partway through ends the list and
+      starts a new one. In most styles the gap is small, but the two lists are separate elements, which shows up in
+      spacing and in anything that counts list items.
+    </p>
+    <MdExample md={mixedBullets} label="Failure: switching from - to * splits the list" />
+  </section>
+
+  <section class="mt-16" aria-labelledby="nested-heading">
+    <h2 id="nested-heading" class="font-serif text-3xl tracking-tight">Nested lists</h2>
+    <p class="mt-4 text-muted-foreground">
+      A sub-item has to start where the parent item's text starts. The parent's marker sets that column: after
+      <code class="font-mono text-[0.9em]">- </code> the text begins at column 3, so a nested item needs 2 spaces; after
+      <code class="font-mono text-[0.9em]">1. </code> it begins at column 4, so it needs 3. Numbered and bullet lists can be
+      mixed freely across levels.
+    </p>
+    <MdExample md={nested} />
+    <p class="mt-6 text-muted-foreground">
+      Indent by two spaces under a numbered item, a habit carried over from bullet lists, and the sub-item doesn't nest. It
+      becomes its own top-level bullet list, and the numbered list is cut in two around it:
+    </p>
+    <MdExample md={nestedBad} label="Failure: 2 spaces under 1. is not enough" />
+    <p class="mt-4 text-muted-foreground">
+      Once numbers reach two digits the column moves again: items under <code class="font-mono text-[0.9em]">10.</code> need
+      4 spaces. The <a href="/markdown/indent/" class="underline underline-offset-4">indentation guide</a> covers how
+      this interacts with four-space code blocks.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="restart-heading">
+    <h2 id="restart-heading" class="font-serif text-3xl tracking-tight">Why a list restarts at 1</h2>
+    <p class="mt-4 text-muted-foreground">
+      This is the most common list complaint, and it almost always shows up in step-by-step instructions. You write step 1,
+      add a note or a <a href="/markdown/code-blocks/" class="underline underline-offset-4">code block</a> under it at the
+      left margin, then write step 2. The unindented note ends the list. The next item starts a new list, and if you typed
+      <code class="font-mono text-[0.9em]">1.</code> on it, numbering starts again from 1:
+    </p>
+    <MdExample md={restart} label="Failure: the note ends the list" />
+    <p class="mt-6 text-muted-foreground">
+      Indent the note to the item's text column (three spaces under <code class="font-mono text-[0.9em]">1.</code>) and
+      keep a blank line on each side. It becomes a second paragraph inside step 1, and the list carries on:
+    </p>
+    <MdExample md={restartFix} label="Fixed: the note belongs to step 1" />
+    <p class="mt-4 text-muted-foreground">
+      The blank lines make this a loose list, so items get paragraph spacing. That's usually right for instructions that
+      have notes under the steps.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="interrupt-heading">
+    <h2 id="interrupt-heading" class="font-serif text-3xl tracking-tight">A list that doesn't start at all</h2>
+    <p class="mt-4 text-muted-foreground">
+      CommonMark lets a list begin on the line directly after a paragraph only if it's a bullet list or a numbered list
+      starting at 1. The rule stops a sentence that happens to wrap onto a line beginning with a year, like
+      “2026. Then…”, from turning into a list. The side effect: a list starting at another number, written straight
+      under a line of text, stays plain text.
+    </p>
+    <MdExample md={interrupt} label="Failure: 3. can't interrupt a paragraph" />
+    <p class="mt-4 text-muted-foreground">Add a blank line after “The plan:” and it renders as a list starting at 3.</p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Lists in a proposal PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      In client documents, numbered lists carry the parts people refer back to: deliverables, phases, acceptance steps.
+      A list that silently restarts at 1 turns “item 4” into two different things, which is exactly the ambiguity a scope
+      document exists to remove. Before exporting, scan the Markpdf preview for any numbered list whose count resets, and
+      fix the indentation at that point. For checklists of open items, see
+      <a href="/markdown/checkboxes/" class="underline underline-offset-4">task lists</a>.
+    </p>
+  </section>
+</GuidePage>

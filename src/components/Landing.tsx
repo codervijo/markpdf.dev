@@ -221,6 +221,22 @@ export function Landing() {
             </ul>
           </div>
           <div>
+            <h3 className="font-semibold text-foreground">Markdown</h3>
+            <ul className="mt-3 space-y-2 text-muted-foreground">
+              <li><a href="/markdown/tables/" className="hover:text-foreground">Tables</a></li>
+              <li><a href="/markdown/lists/" className="hover:text-foreground">Numbered and nested lists</a></li>
+              <li><a href="/markdown/line-break/" className="hover:text-foreground">Line breaks</a></li>
+              <li><a href="/markdown/quotes/" className="hover:text-foreground">Quotes</a></li>
+              <li><a href="/markdown/links/" className="hover:text-foreground">Links</a></li>
+              <li><a href="/markdown/code-blocks/" className="hover:text-foreground">Code blocks</a></li>
+              <li><a href="/markdown/checkboxes/" className="hover:text-foreground">Checkboxes</a></li>
+              <li><a href="/markdown/strikethrough/" className="hover:text-foreground">Strikethrough</a></li>
+              <li><a href="/markdown/indent/" className="hover:text-foreground">Indenting</a></li>
+              <li><a href="/markdown/comments/" className="hover:text-foreground">Comments</a></li>
+              <li><a href="/markdown/" className="hover:text-foreground">Markdown syntax guide</a></li>
+            </ul>
+          </div>
+          <div>
             <h3 className="font-semibold text-foreground">Product</h3>
             <ul className="mt-3 space-y-2 text-muted-foreground">
               <li><Link to="/pricing/" className="hover:text-foreground">Pricing</Link></li>

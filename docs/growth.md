@@ -162,3 +162,12 @@ https://search.google.com/search-console directly.
 - **Action:** `src/lib/page-dates.mjs` gives `/` and the templates their real content-change dates (2026-10-30); sitemap 23 → 22 URLs, all with `lastmod`; `/pricing/` noindex + sitemap-excluded.
 - **Result:** TBD — review 2027-01-04.
 - **Learning:** TBD.
+
+## 2026-12-08 — v2.B: markdown syntax hub + 10 pages
+- **Status:** active
+- **Hypothesis:** Low-KD, high-volume markdown syntax queries (SERPs dominated by forums, Stack Overflow and thin tool pages) are winnable with pages that show the syntax, the rendered result from a real renderer, and the failure cases; 11 more URLs also widen the crawl surface.
+- **KPI:** indexed count for the 11 `/markdown/` URLs; 28d impressions for: markdown quotes (33.1k), line break / new line (14.8k), numbered list (14.8k), table (12.1k), comments (9.9k), link (8.1k), checkbox (6.6k), strikethrough (6.6k), indent (4.4k), code block (2.9k). US volumes: DataForSEO (Google Ads), 2026-12-07; KD: Serpstat.
+- **Baseline:** 0 — new URLs. Site 1/22 inspected indexed; 28d 5 impressions / 0 clicks (2026-12-07).
+- **Action:** `/markdown/` hub (quick reference, rendered sample, CommonMark vs GFM) + 10 pages, ~950–1,250 words each, 4–9 rendered examples incl. failure cases, 5–6 FAQs, TechArticle + FAQPage + BreadcrumbList; every example verified against marked (GFM, Markpdf's renderer) and micromark (CommonMark); linked from header nav, homepage footer, `/guides/`, template/guide page footers; sitemap 22 → 33 URLs.
+- **Result:** TBD — review 28 days after first indexed.
+- **Learning:** TBD.

@@ -15,6 +15,7 @@ const link = (key) =>
     <nav class="flex items-center gap-1 text-sm" aria-label="Main">
       <a href="/templates/" class={link("templates")} aria-current={current === "templates" ? "page" : undefined}>Templates</a>
       <a href="/guides/" class={`hidden sm:inline-block ${link("guides")}`} aria-current={current === "guides" ? "page" : undefined}>Guides</a>
+      <a href="/markdown/" class={`hidden sm:inline-block ${link("markdown")}`} aria-current={current === "markdown" ? "page" : undefined}>Markdown</a>
       <a href="/pricing/" class={link("pricing")}>Pricing</a>
       <a href="/auth/" class="px-3 py-2 rounded-md bg-gradient-brand text-white hover:opacity-90">Get started</a>
     </nav>

@@ -26,6 +26,7 @@ const {
   howToSteps = [],
   faq = [],
   related = [], // [{title, href, docType}]
+  relatedHeading = "Related templates",
   noindex = false,
   extraGraph = [], // extra JSON-LD nodes (e.g. GuidePage's TechArticle)
   ogImage,
@@ -173,7 +174,7 @@ const graph = {
 
       {related.length > 0 && (
         <section class="mt-16 border-t border-border pt-10">
-          <h2 class="font-serif text-2xl mb-6">Related templates</h2>
+          <h2 class="font-serif text-2xl mb-6">{relatedHeading}</h2>
           <ul class="grid sm:grid-cols-3 gap-4">
             {related.map((r) => (
               <li>
@@ -191,6 +192,7 @@ const graph = {
         <a href="/" class="text-foreground/80 hover:text-foreground">← Back to home</a>
         <a href="/templates/" class="text-foreground/80 hover:text-foreground">All templates</a>
         <a href="/guides/" class="text-foreground/80 hover:text-foreground">All guides</a>
+        <a href="/markdown/" class="text-foreground/80 hover:text-foreground">Markdown syntax</a>
         <a href="/pricing/" class="text-foreground/80 hover:text-foreground">See pricing</a>
       </section>
     </main>

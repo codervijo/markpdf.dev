@@ -1,14 +1,14 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
-import { liveGuides, formatMonthYear } from "@/lib/guides.mjs";
+import { generalGuides, formatMonthYear } from "@/lib/guides.mjs";
 
 const SITE = "https://markpdf.dev";
 const pageUrl = `${SITE}/guides/`;
 const title = "Guides to Client Documents and PDFs | Markpdf";
 const description = "How-to guides for freelancers and consultants: writing scopes of work, and turning webpages and markdown into clean, readable PDFs.";
 
-const guides = liveGuides();
+const guides = generalGuides();
 
 const graph = {
   "@context": "https://schema.org",
@@ -66,6 +66,16 @@ const graph = {
           </li>
         ))}
       </ul>
+
+      <section class="mt-16 border-t border-border pt-10 max-w-3xl" aria-labelledby="md-heading">
+        <h2 id="md-heading" class="font-serif text-2xl">Markdown syntax</h2>
+        <p class="mt-3 text-muted-foreground leading-relaxed">
+          Element-by-element <a href="/markdown/" class="underline underline-offset-4">Markdown guides</a>, from
+          <a href="/markdown/tables/" class="underline underline-offset-4">tables</a> and
+          <a href="/markdown/lists/" class="underline underline-offset-4">nested lists</a> to
+          <a href="/markdown/line-break/" class="underline underline-offset-4">line breaks</a>, each with the rendered result.
+        </p>
+      </section>
 
       <section class="mt-16 border-t border-border pt-10 max-w-3xl" aria-labelledby="next-heading">
         <h2 id="next-heading" class="font-serif text-2xl">Need the document itself?</h2>

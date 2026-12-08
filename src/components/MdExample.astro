@@ -1,0 +1,44 @@
+---
+// Markdown source next to how it renders. Rendered at build time with
+// src/lib/markdown.ts — the same marked (GFM) setup Markpdf's own preview and
+// PDF export use — so the right-hand pane is what a Markpdf document shows,
+// not a hand-written imitation. Use `note` for renderer differences.
+import { renderMarkdown } from "@/lib/markdown";
+
+interface Props {
+  md: string; // markdown source, shown verbatim
+  label?: string; // optional caption above the pair
+  note?: string; // optional line under the pair
+}
+
+const { md, label, note } = Astro.props;
+// Headings inside an example must not become real <h1>–<h6> on the page
+// (they'd pollute the page outline), so render them as styled divs.
+const html = renderMarkdown(md).replace(/<(\/?)h([1-6])(?=[\s>])/g, (_m, close, lvl) =>
+  close ? "</div" : `<div role="presentation" class="md-h md-h${lvl}"`,
+);
+---
+
+<figure class="mt-6">
+  {label && <figcaption class="mb-2 text-sm font-medium">{label}</figcaption>}
+  <div class="grid gap-3 md:grid-cols-2">
+    <div class="rounded-lg border border-border bg-muted/40 overflow-hidden">
+      <div class="px-4 py-1.5 text-[11px] uppercase tracking-widest text-muted-foreground border-b border-border">Markdown</div>
+      <pre class="p-4 overflow-x-auto text-[13px] leading-relaxed font-mono"><code>{md}</code></pre>
+    </div>
+    <div class="rounded-lg border border-border bg-card overflow-hidden">
+      <div class="px-4 py-1.5 text-[11px] uppercase tracking-widest text-muted-foreground border-b border-border">Renders as</div>
+      <div class="doc-preview p-4 text-[15px]" set:html={html} />
+    </div>
+  </div>
+  {note && <p class="mt-2 text-sm text-muted-foreground">{note}</p>}
+</figure>
+
+<style is:global>
+  .doc-preview .md-h { font-family: var(--font-serif); letter-spacing: -0.015em; line-height: 1.15; margin: 1em 0 0.4em; }
+  .doc-preview .md-h:first-child { margin-top: 0; }
+  .doc-preview .md-h1 { font-size: 1.9em; }
+  .doc-preview .md-h2 { font-size: 1.5em; }
+  .doc-preview .md-h3 { font-size: 1.25em; }
+  .doc-preview .md-h4, .doc-preview .md-h5, .doc-preview .md-h6 { font-size: 1.05em; font-weight: 600; }
+</style>

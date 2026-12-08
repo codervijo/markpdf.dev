@@ -9,7 +9,8 @@ import { publicAssetExists } from "@/lib/assets.mjs";
 
 const SITE = "https://markpdf.dev";
 
-const { canonicalPath, h1, ogImageAlt, ...rest } = Astro.props;
+const { canonicalPath, h1, ogImageAlt, current = "guides", ...rest } = Astro.props;
+if (current === "markdown" && !rest.relatedHeading) rest.relatedHeading = "Related Markdown guides";
 const g = getGuide(canonicalPath);
 const description = g.description; // meta, og, schema and /guides/ card share one string
 const pageUrl = `${SITE}${canonicalPath}`;
@@ -47,7 +48,7 @@ const extraGraph = [
   ogImage={ogImage}
   ogImageAlt={ogImageAlt}
   ogType="article"
-  current="guides"
+  current={current}
 >
   <p slot="meta" class="mt-3 text-sm text-muted-foreground">
     Updated <time datetime={g.updated}>{formatMonthYear(g.updated)}</time>

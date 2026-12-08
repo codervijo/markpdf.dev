@@ -1,0 +1,193 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every example below was run through src/lib/markdown.ts (marked, GFM) on
+// 2026-12-08; the "Renders as" panes are that output, generated at build time.
+
+const inline = `Read the [Pandoc guide](https://markpdf.dev/guide/pandoc-markdown-to-pdf/) first.
+
+Hover for a hint: [docs](https://markpdf.dev/markdown/ "Markdown syntax guide").`;
+
+const reference = `See the [scope guide][scope] and the [rate calculator][].
+
+[scope]: https://markpdf.dev/guide/how-to-write-a-scope-of-work/
+[rate calculator]: https://markpdf.dev/consulting-rate-calculator/`;
+
+const autolinks = `Bare URL: https://markpdf.dev
+
+Angle brackets: <https://markpdf.dev/templates/>
+
+Email: <hello@example.com>`;
+
+const spaceBreak = `Read the [guide] (https://markpdf.dev/guides/).`;
+
+const spaceInUrl = `[Statement of work](https://example.com/files/SOW final.pdf)`;
+
+const spaceFixed = `[Statement of work](<https://example.com/files/SOW final.pdf>)
+
+[Statement of work](https://example.com/files/SOW%20final.pdf)`;
+
+const headingLink = `## Payment terms
+
+Invoices are due in 14 days. See [Payment terms](#payment-terms).`;
+
+const newTab = `<a href="https://markpdf.dev" target="_blank" rel="noopener">Opens in a new tab</a>`;
+
+const faq = [
+  {
+    q: "How do I make a Markdown link open in a new tab?",
+    a: "Markdown has no syntax for it. Where raw HTML is allowed, write the link as HTML: <a href=\"https://…\" target=\"_blank\" rel=\"noopener\">text</a>. Some platforms strip the target attribute from user content, and others open every external link in a new tab regardless, so the result depends on where the Markdown is displayed.",
+  },
+  {
+    q: "How do I link to another Markdown file?",
+    a: "Use a relative path as the destination: [Setup](docs/setup.md) or [Back](../README.md). Code-hosting sites such as GitHub resolve these to the rendered file. If the Markdown is converted to HTML for a website, the link still points at the .md file, so you'll need the converted name (setup.html, or the site's URL) instead.",
+  },
+  {
+    q: "Why does my link show the brackets instead of linking?",
+    a: "Usually one of three things: a space between ] and (, a space or unbalanced parenthesis inside the URL, or a reference-style link whose label has no matching definition. Each case is shown above with its fix.",
+  },
+  {
+    q: "Can I make an image a link?",
+    a: "Yes. Put the image syntax where the link text goes: [![Alt text](logo.png)](https://example.com). The outer brackets are the link, the inner ![…](…) is the image.",
+  },
+  {
+    q: "Are reference links better than inline links?",
+    a: "They render identically. Reference links keep long URLs out of the sentence, which makes the source easier to read and edit, and let you reuse one URL in several places. Inline links are quicker for one-off links and keep the URL next to its text.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Comments in Markdown", href: "/markdown/comments/", docType: "Markdown" },
+  { title: "README Template", href: "/templates/readme/", docType: "Template" },
+];
+---
+
+<GuidePage
+  title="Markdown Link Syntax: Inline, Reference, Anchors | Markpdf"
+  canonicalPath="/markdown/links/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Add Links in Markdown"
+  introText="Put the link text in square brackets and the URL in parentheses straight after it, with no space: [Markpdf](https://markpdf.dev). Add a tooltip with a quoted title after the URL, or use a reference link such as [text][label] with the URL defined elsewhere in the file. Wrapping a URL in angle brackets, as in <https://…>, links it as-is, and GitHub Flavored Markdown also links bare URLs automatically."
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Links" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="inline-heading">
+    <h2 id="inline-heading" class="font-serif text-3xl tracking-tight">Inline links and titles</h2>
+    <p class="mt-4 text-muted-foreground">
+      The inline form keeps everything in one place: text in <code class="font-mono text-[0.9em]">[ ]</code>, destination in
+      <code class="font-mono text-[0.9em]">( )</code>. An optional title in double quotes after the URL becomes the
+      <code class="font-mono text-[0.9em]">title</code> attribute, which browsers show as a tooltip on hover. Link text can
+      contain other formatting, such as <code class="font-mono text-[0.9em]">[the *final* draft](…)</code>.
+    </p>
+    <MdExample md={inline} />
+    <p class="mt-4 text-muted-foreground">
+      Destinations don't have to be full URLs. <code class="font-mono text-[0.9em]">[Pricing](/pricing/)</code> is a
+      site-relative link and <code class="font-mono text-[0.9em]">[Setup](docs/setup.md)</code> a path relative to the
+      current file. Both are passed through unchanged, so they only work if that path exists where the output is viewed.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="ref-heading">
+    <h2 id="ref-heading" class="font-serif text-3xl tracking-tight">Reference links</h2>
+    <p class="mt-4 text-muted-foreground">
+      Reference links split the link in two: <code class="font-mono text-[0.9em]">[text][label]</code> in the sentence and
+      <code class="font-mono text-[0.9em]">[label]: URL</code> on its own line anywhere in the document, usually at the end.
+      Labels aren't case-sensitive. If the text and the label are the same, <code class="font-mono text-[0.9em]">[rate calculator][]</code>
+      is enough. The definitions themselves never appear in the output.
+    </p>
+    <MdExample md={reference} />
+    <p class="mt-4 text-muted-foreground">
+      This is the form to use in long documents such as proposals and READMEs: the paragraph reads cleanly in the source, and
+      changing a URL means editing one line.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="auto-heading">
+    <h2 id="auto-heading" class="font-serif text-3xl tracking-tight">Autolinks: URLs and email addresses</h2>
+    <p class="mt-4 text-muted-foreground">
+      Angle brackets turn a URL or email address into a link whose text is the address itself. That's standard CommonMark.
+      Linking a bare <code class="font-mono text-[0.9em]">https://…</code> without brackets is a GitHub Flavored Markdown
+      extension. It works in the example below, but in a strict CommonMark renderer the bare URL stays plain text, so use angle
+      brackets when you can't be sure which one will display your file.
+    </p>
+    <MdExample md={autolinks} note="Email autolinks become mailto: links." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="broken-heading">
+    <h2 id="broken-heading" class="font-serif text-3xl tracking-tight">Why a link doesn't render</h2>
+    <p class="mt-4 text-muted-foreground">
+      <strong class="text-foreground">A space between <code class="font-mono text-[0.9em]">]</code> and <code class="font-mono text-[0.9em]">(</code>.</strong>
+      The two halves have to touch. With a space, the brackets are printed as typed; here GFM then autolinks the bare URL, which
+      makes the mistake easy to miss:
+    </p>
+    <MdExample md={spaceBreak} />
+    <p class="mt-6 text-muted-foreground">
+      <strong class="text-foreground">A space in the URL.</strong> A destination ends at the first space, so a file name with
+      spaces breaks the link:
+    </p>
+    <MdExample md={spaceInUrl} />
+    <p class="mt-4 text-muted-foreground">
+      Either wrap the destination in angle brackets or encode each space as <code class="font-mono text-[0.9em]">%20</code>. Both
+      produce the same working link:
+    </p>
+    <MdExample md={spaceFixed} />
+    <p class="mt-4 text-muted-foreground">
+      <strong class="text-foreground">Parentheses in the URL</strong> are fine when they're balanced, as in Wikipedia's
+      <code class="font-mono text-[0.9em]">…/Markdown_(disambiguation)</code>. An unmatched <code class="font-mono text-[0.9em]">)</code> ends the destination early, so
+      <code class="font-mono text-[0.9em]">(…/a)b)</code> links to <code class="font-mono text-[0.9em]">…/a</code> and prints
+      <code class="font-mono text-[0.9em]">b)</code> after it. Encode stray parentheses as <code class="font-mono text-[0.9em]">%28</code> /
+      <code class="font-mono text-[0.9em]">%29</code>, or use the angle-bracket form. <strong class="text-foreground">A reference link with no definition</strong>
+      (a typo in the label) is left as literal bracketed text.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="anchor-heading">
+    <h2 id="anchor-heading" class="font-serif text-3xl tracking-tight">Linking to a heading</h2>
+    <p class="mt-4 text-muted-foreground">
+      A link to <code class="font-mono text-[0.9em]">#payment-terms</code> only works if the heading was given that
+      <code class="font-mono text-[0.9em]">id</code> when the HTML was generated. Markdown has no syntax for that; it's the
+      renderer's choice. GitHub generates them for READMEs and other Markdown files: lowercase, spaces become hyphens, and most
+      punctuation is dropped, so <code class="font-mono text-[0.9em]">## Payment terms</code> becomes
+      <code class="font-mono text-[0.9em]">#payment-terms</code>. Plenty of renderers don't, including the one behind the
+      examples on this page:
+    </p>
+    <MdExample
+      md={headingLink}
+      note="The link is created, but the heading has no id, so clicking it goes nowhere. Check the rendered HTML for an id before relying on heading links."
+    />
+    <p class="mt-4 text-muted-foreground">
+      Where raw HTML is allowed, you can set the target yourself: put <code class="font-mono text-[0.9em]">&lt;a id="payment-terms"&gt;&lt;/a&gt;</code>
+      on the line above the heading, and the link works whatever the renderer does with headings.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="tab-heading">
+    <h2 id="tab-heading" class="font-serif text-3xl tracking-tight">Opening a link in a new tab</h2>
+    <p class="mt-4 text-muted-foreground">
+      There's no Markdown syntax for <code class="font-mono text-[0.9em]">target="_blank"</code>. The fallback is an HTML link,
+      which works wherever raw HTML is allowed through. Platforms that sanitise user content may remove
+      <code class="font-mono text-[0.9em]">target</code>, so test on the destination.
+    </p>
+    <MdExample md={newTab} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Links in a PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown links survive into a PDF as clickable links when the PDF is made from the rendered HTML (Chrome's Save as PDF
+      keeps them). <a href="/" class="underline underline-offset-4">Markpdf</a> exports through the browser's print dialog, so
+      proposal links to a portfolio, a calendar booking page or a signed contract stay live. New-tab behaviour and hover titles
+      don't carry over, though: the PDF viewer decides how links open. If the document might be printed on paper, write the
+      address out as link text, as in <code class="font-mono text-[0.9em]">[markpdf.dev/templates](https://markpdf.dev/templates/)</code>,
+      so it's still useful on paper.
+    </p>
+  </section>
+</GuidePage>

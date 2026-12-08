@@ -1,0 +1,141 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every rendered example below was checked against marked (gfm: true), the
+// renderer Markpdf uses, on 2026-12-08. Behaviour stated as "GFM" follows the
+// GitHub Flavored Markdown spec's tables extension.
+
+const basic = `| Phase  | Owner | Days |
+|--------|-------|-----:|
+| Audit  | Ana   |    3 |
+| Report | Ben   |    2 |`;
+
+const align = `| Left      | Center | Right  |
+|:----------|:------:|-------:|
+| Hosting   | yearly |  1.50  |
+| Long name | mid    | 120.00 |`;
+
+const noDelimiter = `| Phase | Owner |
+| Audit | Ana   |`;
+
+const wrongCount = `| Phase | Owner |
+|-------|
+| Audit | Ana   |`;
+
+const pipes = `| Expression | Meaning     |
+|------------|-------------|
+| a || b     | logical or  |
+| \`a \\| b\`  | escaped     |`;
+
+const inline = `| Item          | Status        |
+|---------------|---------------|
+| ~~Old quote~~ | **replaced**  |
+| [Spec](https://example.com/spec) | \`v2.1\` |
+| Deploy        | Line one<br>Line two |`;
+
+const minimal = `Phase | Owner
+--- | ---
+Audit | Ana`;
+
+const ragged = `| a | b | c |
+|---|---|---|
+| 1 |
+| 1 | 2 | 3 | 4 |`;
+
+const faq = [
+  { q: "How do I put a line break inside a Markdown table cell?", a: "Use <br> inside the cell: | Line one<br>Line two |. A table row has to stay on one line of source, so pressing Enter ends the row instead of breaking the cell. <br> is raw HTML, so it only works where the renderer allows HTML; GitHub and Markpdf both do." },
+  { q: "How do I put a pipe character inside a cell?", a: "Escape it as \\|. That applies inside inline code too: write `a \\| b`, not `a | b`, because the table is split into cells before the code span is read. An unescaped pipe starts a new cell, and any cells beyond the header's column count are dropped." },
+  { q: "Can I merge cells or make a cell span two columns?", a: "Not in GitHub Flavored Markdown. Its tables have no colspan or rowspan. If you need merged cells, write the table as an HTML <table> with colspan and rowspan attributes. MultiMarkdown has its own column-spanning syntax, but it doesn't work in GFM renderers." },
+  { q: "Can a Markdown table have no header row?", a: "No. GFM requires a header row followed by the delimiter row. The usual workaround is a header of empty cells (|   |   |), which renders an empty header row; whether that row is visible depends on the stylesheet." },
+  { q: "How do I set column widths?", a: "Markdown has no syntax for widths. The renderer and its CSS decide. The number of dashes in the delimiter row doesn't matter: |-|-| and |------|------| produce the same table. For fixed widths you need an HTML table or CSS that targets the table." },
+  { q: "Why does my table show up as plain text with pipes?", a: "Almost always a missing or broken delimiter row: the second line must be |---|---| with the same number of cells as the header. A renderer without the tables extension will also show raw pipes; tables are a GFM extension, not part of original Markdown or core CommonMark." },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Checkboxes and Task Lists", href: "/markdown/checkboxes/", docType: "Markdown" },
+  { title: "Markdown Line Breaks and New Lines", href: "/markdown/line-break/", docType: "Markdown" },
+  { title: "How to Convert Markdown to DOCX (Word)", href: "/guide/markdown-to-docx/", docType: "Guide" },
+];
+---
+
+<GuidePage
+  title="Markdown Tables: Syntax, Alignment and Pipes | Markpdf"
+  canonicalPath="/markdown/tables/"
+  current="markdown"
+  docType="Markdown"
+  h1="Markdown Tables"
+  introText="A Markdown table is a header row, a delimiter row of dashes, then one line per row, with cells separated by pipes: | Name | Role |, then |---|---|, then | Ana | Lead |. Colons in the delimiter row set alignment (:--- left, :---: center, ---: right). Tables come from GitHub Flavored Markdown, so they work on GitHub, in most editors and in Markpdf, but a renderer that only does core Markdown shows the pipes as text."
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Tables" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="syntax-heading">
+    <h2 id="syntax-heading" class="font-serif text-3xl tracking-tight">The three parts of a table</h2>
+    <p class="mt-4 text-muted-foreground">Every table needs the same three things, in this order:</p>
+    <ol class="mt-4 list-decimal pl-6 space-y-2 text-muted-foreground">
+      <li><strong class="text-foreground">A header row.</strong> Cell text separated by pipes. It's required; there's no headerless table in GFM.</li>
+      <li><strong class="text-foreground">A delimiter row.</strong> One cell of dashes per column, optionally with colons. It must have the same number of cells as the header, or the whole thing stays a paragraph.</li>
+      <li><strong class="text-foreground">Body rows.</strong> One source line per row. Rows can have fewer cells than the header (the gaps render empty) or more (the extras are dropped).</li>
+    </ol>
+    <MdExample md={basic} label="A plain table, with the Days column right-aligned" />
+    <p class="mt-4 text-muted-foreground">The spaces that line the columns up are for you, not the renderer. This shorter version produces the same kind of table, without the outer pipes:</p>
+    <MdExample md={minimal} note="Leading and trailing pipes are optional. Keeping them makes the table easier to read and to edit." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="align-heading">
+    <h2 id="align-heading" class="font-serif text-3xl tracking-tight">Aligning columns</h2>
+    <p class="mt-4 text-muted-foreground">Alignment is set per column in the delimiter row, never per cell. A colon on the left means left-aligned, colons on both sides mean centered, and a colon on the right means right-aligned. Right-align columns of numbers so the decimal points line up.</p>
+    <MdExample md={align} />
+    <p class="mt-4 text-muted-foreground">The renderer writes the alignment into the HTML as an <code class="font-mono text-[0.9em]">align</code> attribute on each cell. If your output ignores it, the cause is usually a stylesheet that forces <code class="font-mono text-[0.9em]">text-align: left</code> on every cell, not your Markdown.</p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="inline-heading">
+    <h2 id="inline-heading" class="font-serif text-3xl tracking-tight">Formatting inside cells</h2>
+    <p class="mt-4 text-muted-foreground">Cells take inline Markdown: bold, italics, <a href="/markdown/strikethrough/" class="underline underline-offset-4">strikethrough</a>, links and inline code all work. Block elements don't: no lists, no headings, no <a href="/markdown/code-blocks/" class="underline underline-offset-4">fenced code blocks</a> and no second paragraph. For a visual line break, use <code class="font-mono text-[0.9em]">&lt;br&gt;</code>.</p>
+    <MdExample md={inline} />
+    <p class="mt-4 text-muted-foreground">A <a href="/markdown/checkboxes/" class="underline underline-offset-4">task-list checkbox</a> won't render inside a cell either; <code class="font-mono text-[0.9em]">[x]</code> stays as literal text. Use a character such as ✓ or ☐ instead.</p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="fail-heading">
+    <h2 id="fail-heading" class="font-serif text-3xl tracking-tight">When the table doesn't render</h2>
+    <p class="mt-4 text-muted-foreground">Nearly every broken table comes down to one of these.</p>
+
+    <h3 class="mt-8 font-serif text-2xl">No delimiter row</h3>
+    <p class="mt-3 text-muted-foreground">Without the dashes on line two, the renderer has no reason to treat the lines as a table. They're joined into one paragraph:</p>
+    <MdExample md={noDelimiter} />
+
+    <h3 class="mt-8 font-serif text-2xl">Delimiter row with the wrong number of cells</h3>
+    <p class="mt-3 text-muted-foreground">Two header cells and one delimiter cell is not a table either. This one is easy to miss when you add a column to the header and forget the row under it:</p>
+    <MdExample md={wrongCount} />
+
+    <h3 class="mt-8 font-serif text-2xl">A pipe inside a cell</h3>
+    <p class="mt-3 text-muted-foreground">Every unescaped <code class="font-mono text-[0.9em]">|</code> starts a new cell, even inside backticks. In the first row below, <code class="font-mono text-[0.9em]">a || b</code> is read as three cells, so the row loses its text after <code class="font-mono text-[0.9em]">a</code>. The second row escapes the pipe as <code class="font-mono text-[0.9em]">\|</code> and comes out intact:</p>
+    <MdExample md={pipes} />
+
+    <h3 class="mt-8 font-serif text-2xl">Rows with the wrong number of cells</h3>
+    <p class="mt-3 text-muted-foreground">Body rows are more forgiving than the delimiter row. Short rows get empty cells; long rows lose the extra cells silently, which is how data goes missing without an error:</p>
+    <MdExample md={ragged} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="limits-heading">
+    <h2 id="limits-heading" class="font-serif text-3xl tracking-tight">What Markdown tables can't do</h2>
+    <ul class="mt-4 list-disc pl-6 space-y-2 text-muted-foreground">
+      <li><strong class="text-foreground">Merged cells.</strong> No colspan or rowspan in GFM. MultiMarkdown, a separate Markdown dialect, has its own table extensions for spanning columns and adding captions, but GFM renderers treat that syntax as ordinary cells.</li>
+      <li><strong class="text-foreground">Multi-line cells.</strong> One row is one source line. <code class="font-mono text-[0.9em]">&lt;br&gt;</code> is the only way to break a line in a cell.</li>
+      <li><strong class="text-foreground">Column widths.</strong> The dash count is ignored. Width comes from the content and the stylesheet.</li>
+      <li><strong class="text-foreground">Tables without a header.</strong> An empty header row is the closest you'll get.</li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">When you hit one of these, write that one table in HTML. GitHub and Markpdf both pass an HTML <code class="font-mono text-[0.9em]">&lt;table&gt;</code> through untouched, and the rest of the document stays Markdown.</p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Tables in a PDF</h2>
+    <p class="mt-4 text-muted-foreground">In Markpdf, a table becomes a full-width table with a shaded header row, thin row dividers and your column alignment, which is what the right-hand panes on this page show. Pricing tables and project timelines are the usual reason a proposal has one: put the totals in a right-aligned column so the figures line up when the client reads the PDF. If the client needs to edit the table, <a href="/guide/markdown-to-docx/" class="underline underline-offset-4">convert to Word</a> instead; Pandoc turns pipe tables into real Word tables.</p>
+  </section>
+</GuidePage>

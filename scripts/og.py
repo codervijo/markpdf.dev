@@ -65,6 +65,8 @@ def eyebrow(path: str) -> str:
         return "Free markdown template"
     if path.startswith("/guide/") or path == "/save-webpage-as-pdf/":
         return "Guide"
+    if path.startswith("/markdown/"):
+        return "Markdown syntax"
     if path.endswith("-calculator/"):
         return "Calculator"
     return "Markpdf"

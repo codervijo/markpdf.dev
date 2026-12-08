@@ -1,0 +1,171 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Every example below was run through src/lib/markdown.ts (marked, GFM) on
+// 2026-12-08; the "Renders as" panes are that output, generated at build time.
+
+const htmlComment = `Draft intro.
+
+<!-- TODO: confirm budget with Ana -->
+
+Next paragraph.`;
+
+const linkRefComment = `Draft intro.
+
+[//]: # (TODO: confirm budget with Ana)
+
+Next paragraph.`;
+
+const linkRefNoBlank = `Draft intro.
+[//]: # (TODO: confirm budget with Ana)
+Next paragraph.`;
+
+const inlineComment = `Monthly retainer: $4,000 <!-- was $5,000 in v1 --> billed in advance.`;
+
+const blockComment = `<!--
+## Optional: phase 2
+
+- Mobile app
+- Admin dashboard
+-->
+The project covers the web app only.`;
+
+const faq = [
+  {
+    q: "Can anyone see my Markdown comments?",
+    a: "Anyone with the .md file can, because comments are just text in it. An HTML comment (<!-- -->) is also copied into the generated HTML, so it shows up in the page source. The [//]: # form is dropped during conversion, so it never reaches the HTML. Neither form appears as visible text on the rendered page or in a printed PDF.",
+  },
+  {
+    q: "What's the keyboard shortcut for a comment in Markdown?",
+    a: "Markdown itself has none, because comments are just HTML comment syntax. Many code editors toggle a comment with Ctrl+/ (Cmd+/ on a Mac) and insert <!-- --> in Markdown files, but that's an editor feature, so check your editor's keybindings.",
+  },
+  {
+    q: "Why is my [//]: # comment showing up as text?",
+    a: "It isn't separated from the surrounding text. It can't follow a line of text directly: it needs a blank line before it, otherwise it becomes part of that paragraph and is printed literally. Also check the exact punctuation: square brackets, colon, space, #, space, then the text in parentheses.",
+  },
+  {
+    q: "Can I comment out a whole section, including headings and lists?",
+    a: "Yes, with an HTML comment. Everything between <!-- and --> is skipped, blank lines included, so headings, lists and tables inside it don't render. The [//]: # form only hides one line, so it's no use for a section.",
+  },
+  {
+    q: "Do comments work inside a code block?",
+    a: "No. Inside a fenced or indented code block, <!-- --> is shown as literal text, because everything in a code block is displayed exactly as typed. To leave a note inside code, use that language's own comment syntax.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Links", href: "/markdown/links/", docType: "Markdown" },
+  { title: "Markdown Code Blocks", href: "/markdown/code-blocks/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Comments in Markdown: Hide Text From the Output | Markpdf"
+  canonicalPath="/markdown/comments/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Write Comments in Markdown"
+  introText="Markdown has no comment syntax of its own, so you use an HTML comment: <!-- your note -->. It hides anything from a word to a whole section, but it's copied into the HTML output, where view-source shows it. For a note that disappears completely, put [//]: # (your note) on its own line with a blank line before it; it's dropped during conversion and leaves nothing behind."
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Comments" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="html-heading">
+    <h2 id="html-heading" class="font-serif text-3xl tracking-tight">The HTML comment: hidden from the page, not from the file</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown allows raw HTML, and an HTML comment is valid HTML, so renderers pass it through untouched. The browser
+      then ignores it. That's why the right-hand pane shows only the two paragraphs.
+    </p>
+    <MdExample
+      md={htmlComment}
+      note="The rendered HTML still contains <!-- TODO: confirm budget with Ana --> between the two paragraphs. Open the page source and it's there."
+    />
+    <p class="mt-4 text-muted-foreground">
+      An HTML comment can also sit in the middle of a line, which is handy for annotating a single figure without breaking
+      the sentence:
+    </p>
+    <MdExample md={inlineComment} note="Rendered text reads “Monthly retainer: $4,000 billed in advance.” The old figure is in the HTML source only." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="ref-heading">
+    <h2 id="ref-heading" class="font-serif text-3xl tracking-tight">The link-reference trick: gone after conversion</h2>
+    <p class="mt-4 text-muted-foreground">
+      <code class="font-mono text-[0.9em]">[//]: # (note)</code> is a link reference definition: a label (<code class="font-mono text-[0.9em]">//</code>),
+      a destination (<code class="font-mono text-[0.9em]">#</code>) and a title (your note). Definitions are used to resolve
+      reference-style links and are never output themselves. Nothing links to <code class="font-mono text-[0.9em]">[//]</code>, so the line
+      simply vanishes, and your note isn't in the HTML at all.
+    </p>
+    <MdExample md={linkRefComment} note="The generated HTML is just the two <p> elements. The note doesn't exist in the output." />
+    <p class="mt-4 text-muted-foreground">
+      Any label works (<code class="font-mono text-[0.9em]">[comment]: # (…)</code> or <code class="font-mono text-[0.9em]">[note]: &lt;&gt; (…)</code> behave the same way). The
+      <code class="font-mono text-[0.9em]">//</code> is just a convention that reads like a code comment.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="fail-heading">
+    <h2 id="fail-heading" class="font-serif text-3xl tracking-tight">When the comment shows up anyway</h2>
+    <p class="mt-4 text-muted-foreground">
+      A link reference definition can't interrupt a paragraph. Put the trick on the line directly after some text and it
+      becomes part of that paragraph, printed exactly as typed:
+    </p>
+    <MdExample md={linkRefNoBlank} note="The fix is a blank line before the comment line. A blank line after it isn't required: text on the next line still starts a new paragraph." />
+    <p class="mt-4 text-muted-foreground">
+      Other ways a hidden note leaks into the output:
+    </p>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li><strong class="text-foreground">The note itself contains a closing parenthesis</strong> inside the <code class="font-mono text-[0.9em]">(…)</code> title. Use
+        double quotes instead, as in <code class="font-mono text-[0.9em]">[//]: # "see (2) below"</code>, or keep parentheses out of the note.</li>
+      <li><strong class="text-foreground">An HTML comment that's never closed.</strong> Everything after <code class="font-mono text-[0.9em]">&lt;!--</code> is hidden until a
+        <code class="font-mono text-[0.9em]">--&gt;</code> appears, so a missing close quietly hides the rest of the document.</li>
+      <li><strong class="text-foreground">The destination strips raw HTML.</strong> Some platforms remove or escape HTML in user-submitted
+        Markdown for security. There an HTML comment can turn into visible text, and the link-reference form is the safer choice.</li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="section-heading">
+    <h2 id="section-heading" class="font-serif text-3xl tracking-tight">Commenting out a whole section</h2>
+    <p class="mt-4 text-muted-foreground">
+      For drafts, the common need is parking a section you might restore: an optional phase in a proposal, or a paragraph
+      waiting on a client answer. The HTML comment handles that: blank lines, headings and lists inside it are all skipped.
+    </p>
+    <MdExample md={blockComment} note="Only the last sentence renders. The heading and the list are inside the comment and stay in the HTML source." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="which-heading">
+    <h2 id="which-heading" class="font-serif text-3xl tracking-tight">Which one to use</h2>
+    <div class="mt-6 overflow-x-auto rounded-lg border border-border">
+      <table class="w-full text-sm">
+        <thead class="bg-muted/40 text-left">
+          <tr><th class="p-3 font-medium">Need</th><th class="p-3 font-medium">Use</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-border align-top"><td class="p-3">Hide a multi-line section, headings and all</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">&lt;!-- … --&gt;</code></td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">Annotate a word or number mid-sentence</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">&lt;!-- … --&gt;</code></td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">A note that must not appear in the published HTML</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">[//]: # (…)</code> on its own line, with a blank line before it</td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">Platforms that escape raw HTML</td><td class="p-3 text-muted-foreground"><code class="font-mono text-[13px]">[//]: # (…)</code></td></tr>
+          <tr class="border-t border-border align-top"><td class="p-3">A note inside a code sample</td><td class="p-3 text-muted-foreground">The code language's own comment syntax</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 text-muted-foreground">
+      Neither form is private. Both stay in the <code class="font-mono text-[0.9em]">.md</code> file, so internal pricing notes or
+      remarks about a client shouldn't go in a file you'll share as Markdown, a repository, or a gist.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Comments and PDFs</h2>
+    <p class="mt-4 text-muted-foreground">
+      A PDF holds what was rendered, not the source, so neither kind of comment prints. That makes comments a reasonable place
+      for drafting notes in a proposal you'll export from <a href="/" class="underline underline-offset-4">Markpdf</a>. The catch is
+      the hand-off: if you also send the client the <code class="font-mono text-[0.9em]">.md</code> or the HTML, an HTML comment travels
+      with it. Delete working notes before sharing anything but the PDF.
+    </p>
+  </section>
+</GuidePage>

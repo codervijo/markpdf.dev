@@ -1,0 +1,190 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Rendered panes come from Markpdf's renderer (marked, GFM, breaks: false).
+// Each case was also run through micromark (CommonMark) on 2026-12-08; output
+// matches apart from <br> vs <br /> spelling.
+
+const single = `Line one
+Line two`;
+
+const spaces = `Line one··
+Line two`.replace(/·/g, " ");
+
+const backslash = `Line one\\
+Line two`;
+
+const brTag = `Line one<br>Line two`;
+
+const paragraphs = `Paragraph one.
+
+Paragraph two.`;
+
+const manyBlank = `One
+
+
+
+Two`;
+
+const spacer = `One
+
+&nbsp;
+
+Two`;
+
+const trailingBackslash = `Last line of the paragraph\\
+
+## Heading\\
+next`;
+
+const address = `**Northwind Consulting**\\
+14 Harbour Street\\
+Bristol BS1 4QA`;
+
+const faq = [
+  {
+    q: "Why does Markdown ignore my line breaks?",
+    a: "A single newline inside a paragraph is a soft break: the renderer joins the two lines with a space. That lets you wrap long lines in the source without changing the output. To force a break, end the line with a backslash or two spaces, or leave a blank line to start a new paragraph.",
+  },
+  {
+    q: "What's the difference between a line break and a paragraph break?",
+    a: "A line break (<br>) starts a new line inside the same paragraph, with no extra space above it. A paragraph break is a blank line in the source; it closes the paragraph and starts another, which renders with paragraph spacing between them.",
+  },
+  {
+    q: "Should I use two spaces or a backslash?",
+    a: "A backslash, where your renderer supports it. Both are CommonMark hard line breaks, but trailing spaces are invisible in the source and are often deleted by editors that trim trailing whitespace on save. A backslash is visible and survives.",
+  },
+  {
+    q: "How do I add extra blank lines between paragraphs?",
+    a: "Extra blank lines in the source collapse into one paragraph break. For more vertical space, put a paragraph containing only &nbsp; between the two, or use <br> tags, or adjust paragraph spacing in your stylesheet if you control it.",
+  },
+  {
+    q: "Can I put a line break in a heading?",
+    a: "Not with Markdown syntax. A heading is a single line, so a trailing backslash is printed as a literal \\ and the next line becomes a normal paragraph. Use a <br> tag inside the heading if your renderer allows HTML.",
+  },
+];
+
+const related = [
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+  { title: "Markdown Quotes and Blockquotes", href: "/markdown/quotes/", docType: "Markdown" },
+  { title: "How to Indent in Markdown", href: "/markdown/indent/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Line Break and New Line: 3 Ways That Work | Markpdf"
+  canonicalPath="/markdown/line-break/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to Add a Line Break in Markdown"
+  introText={"Pressing Enter once doesn't start a new line in Markdown: the two lines are joined into one paragraph. To force a line break, end the line with a backslash (\\), with two spaces, or with an HTML <br> tag. To start a new paragraph instead, leave a blank line."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Line breaks" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="why-heading">
+    <h2 id="why-heading" class="font-serif text-3xl tracking-tight">Why a single Enter does nothing</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown treats a paragraph as one block of text, however you wrap it in the editor. A newline inside a paragraph is
+      what the CommonMark spec calls a <em>soft line break</em>, and renderers output it as a space (strictly, as a
+      newline in the HTML, which a browser displays as a space). That's deliberate: it lets you keep source lines short,
+      or put one sentence per line so diffs stay readable, without the output changing.
+    </p>
+    <MdExample md={single} label="Failure: one Enter, one line" />
+    <p class="mt-4 text-muted-foreground">
+      Some renderers have an option that turns every newline into a real line break. The library Markpdf uses calls it
+      <code class="font-mono text-[0.9em]">breaks</code>; Markpdf leaves it off so documents follow CommonMark. If text
+      that wraps fine in one tool breaks oddly in another, that setting is the usual difference.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="ways-heading">
+    <h2 id="ways-heading" class="font-serif text-3xl tracking-tight">Three ways to force a new line</h2>
+
+    <h3 class="mt-8 font-medium text-lg">1. A backslash at the end of the line</h3>
+    <p class="mt-2 text-muted-foreground">
+      CommonMark and GitHub Flavored Markdown both treat a backslash immediately before the newline as a hard break. It's
+      visible in the source, so nobody deletes it by accident.
+    </p>
+    <MdExample md={backslash} />
+
+    <h3 class="mt-10 font-medium text-lg">2. Two spaces at the end of the line</h3>
+    <p class="mt-2 text-muted-foreground">
+      The original Markdown rule, and still part of CommonMark and GFM. The catch is that you can't see it: the two spaces after
+      “Line one” in the source below are there, but nothing shows them. Editors and formatters set to trim trailing
+      whitespace remove them on save, and the break silently disappears.
+    </p>
+    <MdExample md={spaces} />
+
+    <h3 class="mt-10 font-medium text-lg">3. An HTML &lt;br&gt; tag</h3>
+    <p class="mt-2 text-muted-foreground">
+      Markdown passes simple HTML through, so <code class="font-mono text-[0.9em]">&lt;br&gt;</code> works wherever raw
+      HTML is allowed. It's the only option that works mid-line and inside a heading. Some sites strip HTML from
+      user-written Markdown, and there it does nothing, or shows as text.
+    </p>
+    <MdExample md={brTag} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="para-heading">
+    <h2 id="para-heading" class="font-serif text-3xl tracking-tight">New paragraph vs new line</h2>
+    <p class="mt-4 text-muted-foreground">
+      A blank line between two lines of text closes the paragraph and opens another. Visually that means paragraph spacing
+      between them, not just a new line. Use a paragraph break between separate thoughts, and a line break where lines
+      belong together: an address, a signature block, lines of a poem.
+    </p>
+    <MdExample md={paragraphs} />
+    <p class="mt-6 text-muted-foreground">
+      Adding more blank lines doesn't add more space. Any run of blank lines is one paragraph break:
+    </p>
+    <MdExample md={manyBlank} label="Four blank lines, one break" />
+    <p class="mt-6 text-muted-foreground">
+      If you really need a taller gap, a paragraph holding only a non-breaking space (<code class="font-mono text-[0.9em]">&amp;nbsp;</code>)
+      gives you one empty line's worth of height. Use it sparingly; in a document you control, changing paragraph spacing
+      in the stylesheet is cleaner.
+    </p>
+    <MdExample md={spacer} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="edge-heading">
+    <h2 id="edge-heading" class="font-serif text-3xl tracking-tight">Where hard breaks don't work</h2>
+    <p class="mt-4 text-muted-foreground">
+      A hard break joins two lines of the same paragraph, so it needs a line after it. A backslash on the last line of a
+      paragraph, or on a heading, has nothing to join and is printed as a plain backslash. Two trailing spaces in the same
+      position are simply dropped.
+    </p>
+    <MdExample md={trailingBackslash} label="Failure: backslash with nothing to break to" />
+    <p class="mt-4 text-muted-foreground">
+      Inside <a href="/markdown/lists/" class="underline underline-offset-4">list items</a> and
+      <a href="/markdown/quotes/" class="underline underline-offset-4">blockquotes</a> the rules are the same, with one
+      extra requirement: the continuation line must stay inside the item, so indent it under the item's text (for a list)
+      or start it with <code class="font-mono text-[0.9em]">&gt;</code> (for a quote). In a table cell, a newline ends the
+      row, so <code class="font-mono text-[0.9em]">&lt;br&gt;</code> is the only way to get a second line in a cell; the
+      <a href="/markdown/tables/" class="underline underline-offset-4">tables guide</a> covers that case.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="example-heading">
+    <h2 id="example-heading" class="font-serif text-3xl tracking-tight">Worked example: an address block</h2>
+    <p class="mt-4 text-muted-foreground">
+      The classic case for line breaks is the sender block at the top of a proposal or invoice. Each line should sit
+      directly under the one before, with no paragraph spacing. Backslashes do it, and they'll still be there after the
+      file has passed through a few editors:
+    </p>
+    <MdExample md={address} />
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Line breaks in the PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markpdf renders soft breaks the CommonMark way, so a paragraph you hard-wrapped at 80 characters in your editor flows
+      as one paragraph across the page width in the PDF. Only explicit breaks start a new line. That's usually what you
+      want for body text, and it's why an address or signature written without backslashes comes out as one run-on line:
+      check those blocks in the preview before you export.
+    </p>
+  </section>
+</GuidePage>

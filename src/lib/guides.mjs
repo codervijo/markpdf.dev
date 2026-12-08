@@ -99,6 +99,106 @@ export const GUIDES = [
     live: true,
   },
   {
+    path: "/markdown/quotes/",
+    title: "Markdown Quotes and Blockquotes",
+    description:
+      "How to quote text in Markdown with >: multi-paragraph and nested blockquotes, quotes with lists or code inside, and why a quote runs on.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/line-break/",
+    title: "Markdown Line Breaks and New Lines",
+    description:
+      "Add a line break in Markdown with two trailing spaces, a backslash or <br>, why a single Enter is ignored, and blank-line paragraph breaks.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/lists/",
+    title: "Markdown Lists: Numbered, Bulleted and Nested",
+    description:
+      "Numbered, bulleted and nested lists in Markdown: start numbers, the indentation nested items need, and why a list restarts at 1.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/tables/",
+    title: "Markdown Tables",
+    description:
+      "Markdown table syntax: header row, delimiter row, column alignment, pipes and line breaks inside cells, and what tables can't do.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/comments/",
+    title: "Comments in Markdown",
+    description:
+      "Hide text in Markdown with an HTML comment or the [//]: # trick, which one stays in the HTML output, and where each one fails.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/links/",
+    title: "Markdown Links",
+    description:
+      "Markdown link syntax: inline and reference links, titles, autolinks, links to headings, and the fixes for links that don't render.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/checkboxes/",
+    title: "Markdown Checkboxes and Task Lists",
+    description:
+      "Make checkboxes in Markdown with - [ ] and - [x]: where task lists work, nesting, and why a checkbox shows up as plain text.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/strikethrough/",
+    title: "Markdown Strikethrough",
+    description:
+      "Strike through text in Markdown with ~~double tildes~~, the single-tilde variant, where it isn't supported, and the HTML fallback.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/indent/",
+    title: "How to Indent in Markdown",
+    description:
+      "How to indent text in Markdown: nested list content, why four spaces turn text into a code block, and what to use for a visual indent.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
+    path: "/markdown/code-blocks/",
+    title: "Markdown Code Blocks",
+    description:
+      "Markdown code blocks: fenced and indented blocks, syntax highlighting by language, inline code, and showing backticks inside code.",
+    hub: "markdown",
+    published: "2026-12-07",
+    updated: "2026-12-07",
+    live: true,
+  },
+  {
     path: "/save-webpage-as-markdown/",
     title: "Save a Webpage as Markdown",
     live: false,
@@ -106,6 +206,9 @@ export const GUIDES = [
 ];
 
 export const liveGuides = () => GUIDES.filter((g) => g.live);
+// Markdown syntax pages live under /markdown/ (their own hub), not /guides/.
+export const markdownPages = () => liveGuides().filter((g) => g.hub === "markdown");
+export const generalGuides = () => liveGuides().filter((g) => g.hub !== "markdown");
 
 export function getGuide(path) {
   const g = GUIDES.find((x) => x.path === path);
