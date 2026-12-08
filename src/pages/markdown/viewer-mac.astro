@@ -1,0 +1,179 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+
+// App facts, each from the vendor's own page on 2026-12-08:
+// - VS Code: ⇧⌘V preview, ⌘K V side by side, live update —
+//   code.visualstudio.com/docs/languages/markdown
+// - Obsidian: "Free without limits", Mac Universal download, "open file
+//   formats" — obsidian.md, obsidian.md/download, obsidian.md/pricing
+// - Typora: live preview without syntax symbols; 15-day free trial; paid;
+//   macOS download — typora.io
+// - Marked: "previewer for Markdown", use with any editor, "updates every
+//   time you save", requires macOS; free trial; Marked 3 released —
+//   marked2app.com
+// - iA Writer: one-time payment per platform, 7-day free trial on Mac —
+//   ia.net/writer/pricing
+// - QLMarkdown: "macOS Quick Look extension for Markdown files", GPL-3.0 —
+//   github.com/sbarex/QLMarkdown
+// - TextEdit edits plain text — support.apple.com/guide/textedit (macOS 27)
+// Prices are deliberately not quoted; they change.
+
+const apps = [
+  { name: "Markpdf online viewer", kind: "Browser", cost: "Free", best: "Reading or printing a file now, with no install; the file isn't uploaded" },
+  { name: "VS Code", kind: "Code editor", cost: "Free", best: "Editing with a live preview beside the source" },
+  { name: "Obsidian", kind: "Notes app", cost: "Free; paid add-ons", best: "A folder of Markdown notes you link together" },
+  { name: "Typora", kind: "Editor", cost: "Paid, 15-day trial", best: "Writing in the formatted view, with the syntax hidden" },
+  { name: "iA Writer", kind: "Editor", cost: "Paid once per platform, 7-day trial", best: "Focused long-form writing with a preview" },
+  { name: "Marked", kind: "Previewer", cost: "Paid, free trial", best: "Previewing files you edit in another app; refreshes on save" },
+  { name: "QLMarkdown", kind: "Quick Look extension", cost: "Free, open source", best: "Formatted previews when you press Space in Finder" },
+];
+
+const faq = [
+  {
+    q: "Does a Mac have a built-in Markdown viewer?",
+    a: "Not one you can count on. TextEdit opens .md files as plain text, which shows the source. What Quick Look shows when you press Space depends on your macOS version and on any Quick Look extensions installed. For a formatted view without installing anything, open the file in a browser-based viewer.",
+  },
+  {
+    q: "What's the best free Markdown viewer for Mac?",
+    a: "For reading a single file, a browser-based viewer, because there's nothing to install. For editing, VS Code: it's free and has a preview that updates as you type (⇧⌘V). For a whole folder of notes, Obsidian, which is free and works on plain Markdown files.",
+  },
+  {
+    q: "How do I preview Markdown in Finder with Quick Look?",
+    a: "Select the file and press Space. If you see raw text with # and ** symbols, install a Quick Look extension for Markdown, such as the open-source QLMarkdown, and enable it in System Settings if macOS asks you to. Then pressing Space shows the formatted file.",
+  },
+  {
+    q: "How do I convert Markdown to PDF on a Mac?",
+    a: "Open the file in a viewer that renders it, then use File > Print and choose Save as PDF; most Markdown apps also have an export option. On the command line, Pandoc converts Markdown to PDF. For a client document with your branding, use Markpdf.",
+  },
+  {
+    q: "Which app should I use to always open .md files?",
+    a: "Pick the app you use most for Markdown, then select any .md file in Finder, choose File > Get Info, select the app under Open with and click Change All. Every .md file then opens in it when you double-click.",
+  },
+];
+
+const related = [
+  { title: "Online Markdown Viewer", href: "/markdown/viewer/", docType: "Markdown" },
+  { title: "How to Open an .md File", href: "/markdown/open-md-file/", docType: "Markdown" },
+  { title: "What Is an .md File?", href: "/markdown/md-file/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="Markdown Viewer for Mac: Free and Paid Options | Markpdf"
+  canonicalPath="/markdown/viewer-mac/"
+  current="markdown"
+  docType="Markdown"
+  h1="How to View Markdown Files on a Mac"
+  introText={"TextEdit opens a Markdown file as plain text, so to see it formatted you need a viewer. Without installing anything, open it in a browser-based Markdown viewer. Free apps are VS Code (press ⇧⌘V for the preview) and Obsidian. Typora, iA Writer and Marked are paid editors and previewers with free trials. A Quick Look extension such as QLMarkdown shows formatted previews when you press Space in Finder."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Mac viewers" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="compare-heading">
+    <h2 id="compare-heading" class="font-serif text-3xl tracking-tight">The options at a glance</h2>
+    <div class="mt-6 overflow-x-auto rounded-lg border border-border">
+      <table class="w-full text-sm">
+        <thead class="bg-muted/40 text-left">
+          <tr><th class="p-3 font-medium">Option</th><th class="p-3 font-medium">Type</th><th class="p-3 font-medium">Cost</th><th class="p-3 font-medium">Best for</th></tr>
+        </thead>
+        <tbody>
+          {apps.map((a) => (
+            <tr class="border-t border-border align-top">
+              <td class="p-3 font-medium">{a.name}</td>
+              <td class="p-3 text-muted-foreground">{a.kind}</td>
+              <td class="p-3 text-muted-foreground">{a.cost}</td>
+              <td class="p-3 text-muted-foreground">{a.best}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-sm text-muted-foreground">
+      Costs and trials as stated on each vendor's own site in December 2026. Prices aren't listed because they change; check
+      the vendor before buying.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="builtin-heading">
+    <h2 id="builtin-heading" class="font-serif text-3xl tracking-tight">What macOS does on its own</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown is plain text, and macOS treats it that way. <em>Open With &gt; TextEdit</em> shows the source, with the
+      symbols visible. That's fine for fixing a typo, and TextEdit saves it back as plain text, but it's not a way to read
+      the document. Quick Look, the preview you get by selecting a file in Finder and pressing Space, depends on your macOS
+      version and on what's installed. If it shows the raw symbols, a Quick Look extension fills the gap. QLMarkdown, an
+      open-source extension published on GitHub, is one: install it, enable the extension if macOS asks, and pressing Space
+      on an .md file shows it formatted.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="noinstall-heading">
+    <h2 id="noinstall-heading" class="font-serif text-3xl tracking-tight">No install: the browser</h2>
+    <p class="mt-4 text-muted-foreground">
+      The <a href="/markdown/viewer/" class="underline underline-offset-4">Markpdf online viewer</a> works in Safari, Chrome or
+      Firefox. Choose the file or paste its text and it renders on your Mac; the file isn't uploaded. It handles the GitHub
+      Flavored Markdown that most READMEs use, including tables and task lists, and it can save the result as a PDF. Use it
+      when you only need to read a file, or on a managed work Mac where you can't install apps.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="free-heading">
+    <h2 id="free-heading" class="font-serif text-3xl tracking-tight">Free apps</h2>
+    <p class="mt-4 text-muted-foreground">
+      <strong class="text-foreground">VS Code</strong> is a code editor, but its built-in Markdown preview is one of the
+      better ways to read and edit at the same time. Open the file and press <kbd class="font-mono text-[0.9em]">⇧⌘V</kbd>
+      to switch to the preview, or <kbd class="font-mono text-[0.9em]">⌘K</kbd> then <kbd class="font-mono text-[0.9em]">V</kbd>
+      to put it beside the source. The preview follows your edits in real time. It's the natural choice if you already have
+      it installed for other work.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      <strong class="text-foreground">Obsidian</strong> is a notes app that works on a folder of ordinary Markdown files. It's
+      free, with paid add-ons for syncing and publishing, and it offers a Universal download for Mac. Because it uses open
+      file formats, the notes stay usable in any other editor. It suits a collection of linked notes more than a single
+      file someone emailed you.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="paid-heading">
+    <h2 id="paid-heading" class="font-serif text-3xl tracking-tight">Paid apps with trials</h2>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground">Typora</strong> removes the separate preview: you write in the formatted view and the
+        syntax symbols are hidden. That makes it closest to a word processor. It has a 15-day free trial.
+      </li>
+      <li>
+        <strong class="text-foreground">iA Writer</strong> is a writing app with a preview, sold as a one-time payment per
+        platform. It has a 7-day free trial on Mac.
+      </li>
+      <li>
+        <strong class="text-foreground">Marked</strong> is only a previewer. You keep editing in your usual editor, and Marked
+        updates its preview every time you save. Marked 2 has a free trial; its developer has since released Marked 3.
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="choose-heading">
+    <h2 id="choose-heading" class="font-serif text-3xl tracking-tight">Which one to pick</h2>
+    <p class="mt-4 text-muted-foreground">
+      Match it to how often you touch Markdown. For an occasional README from a colleague, use the browser viewer or a Quick
+      Look extension; nothing else needs to change. If you write Markdown weekly, use an editor with a preview: VS Code if
+      it's already installed, Typora or iA Writer if you'd rather it feel like a writing app. If your notes live in Markdown,
+      use Obsidian. Whichever you choose, the file stays the same plain text, so switching later costs nothing. See
+      <a href="/markdown/md-file/" class="underline underline-offset-4">what an .md file is</a> for why.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">From viewer to PDF on a Mac</h2>
+    <p class="mt-4 text-muted-foreground">
+      Every option above can feed the Mac's print dialog, and <em>Save as PDF</em> there gives you a file to send. The
+      result looks the way that app styles Markdown: fine for internal notes, generic for a client. For proposals and
+      reports, <a href="/" class="underline underline-offset-4">Markpdf</a> exports the same Markdown with your logo,
+      typefaces and colours. If you prefer the command line, the <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">Pandoc
+      guide</a> covers it.
+    </p>
+  </section>
+</GuidePage>

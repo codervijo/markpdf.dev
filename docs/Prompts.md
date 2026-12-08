@@ -66,3 +66,7 @@ to surface "last AI prompt" per project. Keep entries append-only.
 ## 2026-12-08 — v2.C markdown syntax wave 2 + table generator
 > "start v2.C"
 > → registry + hub rows first; 3 forks (D: callouts/headings/images/center-text, E: html/footnotes/superscript/definition-lists, F: table generator + `md-table.mjs` + tests), each with live SERP checks; integrated + audited; fixes: GuidePage extraGraph merge, dl styles, print backgrounds, og.py H1 detection, JSON-LD `<` escaping.
+
+## 2026-12-08 — v2.D markdown files + online viewer
+> "start v2.D"
+> → registry + hub rows; fork G built `/markdown/viewer/` (local-only, sanitised, print-to-PDF, `md-viewer.mjs` + tests), fork H wrote open-md-file / md-file / viewer-mac with vendor-sourced claims; integrated, audited, og cards.

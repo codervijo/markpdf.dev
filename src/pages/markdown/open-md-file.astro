@@ -1,0 +1,176 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Third-party claims, checked against vendor pages on 2026-12-08:
+// - VS Code preview shortcuts: code.visualstudio.com/docs/languages/markdown
+// - Notepad Markdown formatting (Insider rollout, May 2025):
+//   blogs.windows.com/windows-insider/2025/05/30/text-formatting-in-notepad-begin-rolling-out-to-windows-insiders/
+// - Google Docs import/export of .md: support.google.com/docs/answer/12014036
+// - TextEdit edits plain text: support.apple.com/guide/textedit (macOS 27 guide)
+// - .md is plain text (text/markdown, conforms to public.plain-text): RFC 7763
+// The rendered pane is Markpdf's renderer (marked, GFM).
+
+const sample = `# Project notes
+
+Kickoff is **Tuesday**. Bring:
+
+- the signed scope
+- [the brief](https://example.com/brief)`;
+
+const faq = [
+  {
+    q: "How do I open an .md file without installing anything?",
+    a: "Every computer already has a plain-text editor that shows the source: Notepad on Windows, TextEdit on a Mac. To see it formatted instead, drop the file into an online Markdown viewer in your browser. Markpdf's viewer reads the file on your device, so nothing is uploaded.",
+  },
+  {
+    q: "Why does my .md file show # and ** symbols instead of formatting?",
+    a: "Because the app you opened it with is a text editor, and it's showing you the source. The symbols are the formatting instructions: # is a heading, **word** is bold. A Markdown viewer or an editor with a preview reads those instructions and shows the formatted result.",
+  },
+  {
+    q: "Can I open an .md file in Microsoft Word?",
+    a: "Word isn't a Markdown viewer, so the dependable route is to convert the file to a .docx first, with Pandoc or by importing it into Google Docs and downloading it as Word. Headings, lists and tables then arrive as real Word formatting.",
+  },
+  {
+    q: "How do I make .md files always open in the same app?",
+    a: "On Windows, right-click the file, choose Open with, then Choose another app, pick the app and tell Windows to always use it for .md files. On a Mac, select the file, choose File > Get Info, pick the app under Open with and click Change All.",
+  },
+  {
+    q: "Is it safe to open an .md file?",
+    a: "The file itself is plain text and can't run anything when a text editor opens it. Treat what it links to with the same care as links in an email: a rendered Markdown file can contain links and images that point anywhere, and some viewers also display HTML embedded in it.",
+  },
+];
+
+const related = [
+  { title: "Online Markdown Viewer", href: "/markdown/viewer/", docType: "Markdown" },
+  { title: "What Is an .md File?", href: "/markdown/md-file/", docType: "Markdown" },
+  { title: "Markdown Viewers for Mac", href: "/markdown/viewer-mac/", docType: "Markdown" },
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="How to Open an MD File on Windows, Mac or Online | Markpdf"
+  canonicalPath="/markdown/open-md-file/"
+  current="markdown"
+  docType="Markdown"
+  h1="Opening .md Files: Plain Text or Formatted"
+  introText={"An .md file is a plain-text Markdown document, so any text editor opens it: Notepad on Windows, TextEdit on a Mac. That shows the source, with its # and ** symbols. To read it formatted, open it in a Markdown viewer: a browser-based viewer, VS Code's preview, or a Markdown app. You can also import it into Google Docs."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Open an .md file" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="two-heading">
+    <h2 id="two-heading" class="font-serif text-3xl tracking-tight">Two ways to look at the same file</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown was designed to be readable before it's formatted, so opening the file in a text editor isn't wrong. You see
+      every character, and you can edit it. What you don't see is the result: headings at heading size, bold text, working
+      links. For that, something has to render the Markdown. Here is the same file both ways:
+    </p>
+    <MdExample md={sample} note="Left: what Notepad or TextEdit shows. Right: what a Markdown viewer shows." />
+    <p class="mt-4 text-muted-foreground">
+      So the first question is what you want to do. To read a README someone sent you, use a viewer. To change a word, any
+      editor will do, because the file is <a href="/markdown/md-file/" class="underline underline-offset-4">plain text</a>
+      and saving it in a text editor doesn't damage it.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="browser-heading">
+    <h2 id="browser-heading" class="font-serif text-3xl tracking-tight">In your browser, on any computer</h2>
+    <p class="mt-4 text-muted-foreground">
+      The <a href="/markdown/viewer/" class="underline underline-offset-4">Markpdf online viewer</a> opens an .md file and
+      shows it formatted, with no install and no account. Choose the file or paste its contents. The file is read by your
+      browser and isn't uploaded anywhere, which matters when it's a client document. From there you can save it as a PDF.
+      This is the quickest option on a work computer where you can't install software, and on a Chromebook.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="windows-heading">
+    <h2 id="windows-heading" class="font-serif text-3xl tracking-tight">On Windows</h2>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground">Notepad, for the source.</strong> Right-click the file, choose Open with, then Notepad.
+        In May 2025 Microsoft began rolling out lightweight formatting in Windows 11 Notepad to Windows Insiders; Microsoft
+        says it "supports Markdown style input and files". Whether your Notepad has it depends on your version. Without it,
+        you see the plain source.
+      </li>
+      <li>
+        <strong class="text-foreground">VS Code, for source and preview side by side.</strong> Open the file and press
+        <kbd class="font-mono text-[0.9em]">Ctrl+Shift+V</kbd> to switch to the preview, or
+        <kbd class="font-mono text-[0.9em]">Ctrl+K</kbd> then <kbd class="font-mono text-[0.9em]">V</kbd> to show it beside the
+        source. The preview updates as you type, which makes it the better choice if you'll be editing.
+      </li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      If double-clicking an .md file asks which app to use, that's Windows saying no app is set for the extension yet. Pick
+      one and choose to always use it.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="mac-heading">
+    <h2 id="mac-heading" class="font-serif text-3xl tracking-tight">On a Mac</h2>
+    <p class="mt-4 text-muted-foreground">
+      TextEdit edits plain text, so <em>Open With &gt; TextEdit</em> shows the source. Selecting the file in Finder and
+      pressing Space opens Quick Look; whether that shows the text formatted depends on your macOS version and on any Quick
+      Look extensions you've installed. VS Code works the same way as on Windows, using <kbd class="font-mono text-[0.9em]">⇧⌘V</kbd>
+      for the preview. For dedicated reading and writing apps, the
+      <a href="/markdown/viewer-mac/" class="underline underline-offset-4">Mac Markdown viewers</a> page compares the options.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="docs-heading">
+    <h2 id="docs-heading" class="font-serif text-3xl tracking-tight">In Google Docs</h2>
+    <p class="mt-4 text-muted-foreground">
+      Google Docs imports Markdown. In Docs, use <em>File &gt; Open &gt; Upload</em> and choose the .md file. In Drive,
+      upload it, right-click it and choose <em>Open with &gt; Google Docs</em>. Headings, bold and lists become ordinary Docs
+      formatting, which makes this the easiest route if the next step is commenting with a colleague. It works in the other
+      direction too: <em>File &gt; Download &gt; Markdown (.md)</em> exports a Doc as a Markdown file.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      The import is a conversion, not a view. Once it's a Google Doc, edits don't go back into the .md file unless you
+      export again.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="linux-heading">
+    <h2 id="linux-heading" class="font-serif text-3xl tracking-tight">On Linux and on a phone</h2>
+    <p class="mt-4 text-muted-foreground">
+      On Linux, any text editor opens it, and VS Code's preview uses the same <kbd class="font-mono text-[0.9em]">Ctrl+Shift+V</kbd>
+      shortcut. On a phone, the file manager's <em>Open with</em> option lets you pick a text editor; a browser-based viewer
+      gives you the formatted version without an app.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="looks-heading">
+    <h2 id="looks-heading" class="font-serif text-3xl tracking-tight">When it opens but looks wrong</h2>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground">A table shows as lines of pipes.</strong> The viewer doesn't support GitHub Flavored
+        Markdown tables, or the table is missing its delimiter row. See <a href="/markdown/tables/" class="underline underline-offset-4">Markdown tables</a>.
+      </li>
+      <li>
+        <strong class="text-foreground">Images are broken.</strong> The file points to images by a path relative to where it
+        was written, such as <code class="font-mono text-[0.9em]">images/diagram.png</code>. Opened on its own, without the
+        folder around it, those paths lead nowhere. See <a href="/markdown/images/" class="underline underline-offset-4">Markdown images</a>.
+      </li>
+      <li>
+        <strong class="text-foreground">Accented characters come out garbled.</strong> The file is UTF-8 and the app guessed a
+        different encoding. Reopen it and choose UTF-8 explicitly if the app lets you.
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Opening it to send it on</h2>
+    <p class="mt-4 text-muted-foreground">
+      Often the reason to open an .md file is to pass it to someone who won't have a Markdown viewer. A PDF solves that: it
+      looks the same everywhere and can't be edited by accident. The online viewer saves a plain PDF;
+      <a href="/" class="underline underline-offset-4">Markpdf</a> adds your logo, fonts and colours for client documents.
+      If they need to edit it, convert it to Word with the <a href="/guide/markdown-to-docx/" class="underline underline-offset-4">Markdown to DOCX guide</a>.
+    </p>
+  </section>
+</GuidePage>

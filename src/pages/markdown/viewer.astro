@@ -1,0 +1,420 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+import { renderMarkdown } from "@/lib/markdown";
+import { demoteHeadings } from "@/lib/md-viewer.mjs";
+
+// Online Markdown viewer. The source pane and the rendered pane are filled at
+// build time from `sample`, so the page shows a working example without
+// JavaScript. The bundled script below takes over in the browser: it reads
+// files with FileReader (no upload), renders with the same renderMarkdown()
+// the Markpdf app uses — which runs DOMPurify whenever `window` exists — and
+// prints a dedicated .print-root element for "Save as PDF".
+// Privacy: the script makes no fetch/XHR/beacon calls. document.title is only
+// changed between beforeprint and afterprint (it becomes the PDF file name),
+// so analytics events never carry a document's heading.
+
+const SITE = "https://markpdf.dev";
+const canonicalPath = "/markdown/viewer/";
+
+// Example content only: a generic project README, no real figures.
+const sample = `# Website refresh — project notes
+
+A short brief for the **spring site refresh**. Open your own \`.md\` file,
+drop it on this page, or replace this text.
+
+## Scope
+
+| Phase     | Deliverable                 | Due    |
+| --------- | --------------------------- | -----: |
+| Discovery | Sitemap and content audit   | Week 1 |
+| Design    | Homepage and two templates  | Week 3 |
+| Build     | Staging site                | Week 6 |
+
+## Open items
+
+- [x] Brand assets received
+- [ ] Copy for the services page
+- [ ] ~~Blog migration~~ moved to phase 2
+
+> Keep the contact form; it brings in most enquiries.
+
+\`\`\`bash
+npm run build && npm run preview
+\`\`\`
+`;
+const sampleHtml = demoteHeadings(renderMarkdown(sample));
+
+const gfmExample = `- [x] Contract signed
+- [ ] ~~Invoice~~ Deposit received
+
+| Item  | Cost |
+| ----- | ---: |
+| Audit |  ✓   |`;
+
+const unsupportedExample = `Payment is due in 14 days.[^1]
+
+[^1]: From the invoice date.
+
+> [!NOTE]
+> Prices exclude VAT.`;
+
+const btn =
+  "inline-flex items-center h-9 px-3 rounded-md border border-border bg-background text-sm hover:bg-muted/60 transition-colors";
+const btnPrimary =
+  "inline-flex items-center h-9 px-3 rounded-md bg-foreground text-background text-sm hover:opacity-90 transition-opacity";
+
+const faq = [
+  {
+    q: "How do I open an .md file online?",
+    a: "Click 'Open a file' on this page and pick the file, or drag it from your desktop or file manager onto the viewer. The file is read by your browser and rendered straight away; you can also paste Markdown into the left-hand pane. Files ending in .md, .markdown, .mdown, .mkd and .txt are accepted.",
+  },
+  {
+    q: "How do I convert a Markdown file to PDF for free?",
+    a: "Open the file here, check the rendered view, and click 'Save as PDF'. Your browser's print dialog opens with only the document in it; choose 'Save as PDF' (or 'Microsoft Print to PDF' on Windows) as the destination. The PDF keeps headings, tables, lists and clickable links.",
+  },
+  {
+    q: "Is my Markdown file uploaded to a server?",
+    a: "No. The file is read with the browser's FileReader and rendered by JavaScript in the page; the viewer sends nothing over the network. The last text you viewed is kept in your browser's local storage so it's still there when you come back, and the Clear button deletes it. Images that your Markdown links to by URL are loaded from wherever they're hosted, as they would be in any viewer.",
+  },
+  {
+    q: "Why do footnotes, math or diagrams show up as plain text?",
+    a: "The viewer renders GitHub Flavored Markdown: CommonMark plus tables, task lists, strikethrough and bare-URL links. Footnotes ([^1]), callouts ([!NOTE]), LaTeX math and Mermaid diagrams are extensions it doesn't implement, so their source shows as typed. The footnotes and callouts guides show HTML alternatives that do render.",
+  },
+  {
+    q: "Does the viewer run scripts or HTML inside my file?",
+    a: "Simple HTML such as <br>, <sup>, <details> or a centered <p> renders. Anything that could run code, like <script> tags, onclick handlers or javascript: links, is removed by an HTML sanitizer before the preview is shown, so opening a file from someone else is safe.",
+  },
+];
+
+const related = [
+  { title: "Markdown Syntax Guide", href: "/markdown/", docType: "Markdown" },
+  { title: "How to Open an .md File", href: "/markdown/open-md-file/", docType: "Markdown" },
+  { title: "What Is an .md File?", href: "/markdown/md-file/", docType: "Markdown" },
+  { title: "Markdown Viewers for Mac", href: "/markdown/viewer-mac/", docType: "Markdown" },
+  { title: "Markdown Table Generator", href: "/markdown/table-generator/", docType: "Tool" },
+];
+
+const appNode = {
+  "@type": "WebApplication",
+  "@id": `${SITE}${canonicalPath}#app`,
+  name: "Online Markdown Viewer",
+  url: `${SITE}${canonicalPath}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any (runs in the browser)",
+  browserRequirements: "Requires JavaScript",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@id": `${SITE}/#organization` },
+};
+---
+
+<GuidePage
+  title="Online Markdown Viewer: Open .md Files, Save PDF | Markpdf"
+  canonicalPath={canonicalPath}
+  current="markdown"
+  docType="Tool"
+  h1="View a Markdown File in Your Browser"
+  introText={"Open a .md file, drop it on the page or paste Markdown, and it renders straight away: headings, tables, task lists, code blocks and links, using GitHub Flavored Markdown. Click Save as PDF to print just the document to a PDF. The file is read by your browser and never uploaded."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: "Viewer" },
+  ]}
+  faq={faq}
+  related={related}
+  extraGraph={[appNode]}
+>
+  <section class="viewer-breakout mt-10" aria-labelledby="viewer-heading" data-md-viewer>
+    <div class="rounded-2xl border border-border bg-card p-3 md:p-5" data-dropzone>
+      <h2 id="viewer-heading" class="sr-only">Markdown viewer</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class={`${btn} cursor-pointer`}>
+          Open a file
+          <input type="file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" class="sr-only" data-file />
+        </label>
+        <button type="button" class={btnPrimary} data-act="print">Save as PDF</button>
+        <button type="button" class={btn} data-act="clear">Clear</button>
+        <span class="text-xs text-muted-foreground" data-filename>or drop a .md file anywhere on this box</span>
+        <div class="ml-auto flex md:hidden rounded-md border border-border overflow-hidden text-sm" role="tablist" aria-label="View">
+          <button type="button" role="tab" aria-selected="false" class="px-3 h-9" data-tab="source">Markdown</button>
+          <button type="button" role="tab" aria-selected="true" class="px-3 h-9 bg-muted" data-tab="preview">Preview</button>
+        </div>
+      </div>
+      <p class="mt-2 min-h-[1.25rem] text-sm text-red-600" role="status" data-msg></p>
+
+      <div class="mt-1 grid gap-3 md:grid-cols-2">
+        <div class="max-md:hidden" data-pane="source">
+          <label for="md-source" class="sr-only">Markdown source</label>
+          <textarea
+            id="md-source"
+            spellcheck="false"
+            class="h-[34rem] w-full resize-y rounded-lg border border-border bg-muted/30 p-4 font-mono text-[13px] leading-relaxed"
+            data-source>{sample}</textarea>
+        </div>
+        <div data-pane="preview">
+          <div
+            class="doc-preview h-[34rem] overflow-auto rounded-lg border border-border bg-white p-6 text-[15px] text-slate-800"
+            aria-live="polite"
+            data-preview
+            set:html={sampleHtml}
+          />
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-muted-foreground">
+        Runs in your browser: nothing you open or paste is uploaded. Your last text is kept in this browser's local storage until you press Clear.
+      </p>
+      <div class="drop-overlay" aria-hidden="true">Drop to open</div>
+    </div>
+  </section>
+
+  <section class="mt-16" aria-labelledby="open-heading">
+    <h2 id="open-heading" class="font-serif text-3xl tracking-tight">Opening a file, or pasting one</h2>
+    <p class="mt-4 text-muted-foreground">
+      Three ways in, and they end in the same place:
+    </p>
+    <ul class="mt-4 list-disc pl-6 space-y-2 text-muted-foreground">
+      <li><strong class="text-foreground">Open a file</strong> picks a file from your computer or phone. On a phone this is the only option, and it opens your Files app.</li>
+      <li><strong class="text-foreground">Drag and drop</strong> a file from your desktop, Finder or Explorer onto the viewer box.</li>
+      <li><strong class="text-foreground">Paste</strong> into the left-hand pane. Anything you type there re-renders as you go, so the viewer doubles as a scratch editor for checking how a README or a section of a proposal will look.</li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      Files ending in <code class="font-mono text-[0.9em]">.md</code>, <code class="font-mono text-[0.9em]">.markdown</code>,
+      <code class="font-mono text-[0.9em]">.mdown</code>, <code class="font-mono text-[0.9em]">.mkd</code> and
+      <code class="font-mono text-[0.9em]">.txt</code> are accepted, up to 2 MB, which is far more than any hand-written document.
+      A file is read as UTF-8 text. If you're not sure what a <code class="font-mono text-[0.9em]">.md</code> file is or where it came
+      from, <a href="/markdown/md-file/" class="underline underline-offset-4">what an .md file is</a> covers it, and
+      <a href="/markdown/open-md-file/" class="underline underline-offset-4">how to open an .md file</a> lists the desktop apps that
+      do the same job offline.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="renders-heading">
+    <h2 id="renders-heading" class="font-serif text-3xl tracking-tight">What it renders, and what it doesn't</h2>
+    <p class="mt-4 text-muted-foreground">
+      The viewer uses GitHub Flavored Markdown: the CommonMark core (headings, emphasis, lists, links, images, quotes, code) plus
+      <a href="/markdown/tables/" class="underline underline-offset-4">tables</a>,
+      <a href="/markdown/checkboxes/" class="underline underline-offset-4">task lists</a>,
+      <a href="/markdown/strikethrough/" class="underline underline-offset-4">strikethrough</a> and bare URLs turned into links.
+      It's the same renderer the Markpdf app uses, so a file that looks right here looks the same in a Markpdf document.
+    </p>
+    <MdExample md={gfmExample} label="GFM extensions render" />
+    <p class="mt-6 text-muted-foreground">
+      Syntax from other flavors stays as you typed it. That includes
+      <a href="/markdown/footnotes/" class="underline underline-offset-4">footnotes</a>,
+      <a href="/markdown/callouts/" class="underline underline-offset-4">GitHub-style callouts</a>, LaTeX math and Mermaid diagrams.
+      If a file was written for Obsidian or a docs site with plugins, these parts will look raw:
+    </p>
+    <MdExample
+      md={unsupportedExample}
+      label="Extensions that print as typed"
+      note="Both linked guides show an HTML or plain-Markdown version that renders everywhere."
+    />
+    <p class="mt-6 text-muted-foreground">
+      Code blocks come out in a monospace panel without colour highlighting. Inline HTML that only formats, such as
+      <code class="font-mono text-[0.9em]">&lt;br&gt;</code>, <code class="font-mono text-[0.9em]">&lt;sup&gt;</code> or a
+      <a href="/markdown/center-text/" class="underline underline-offset-4">centered paragraph</a>, renders as written. Anything that
+      could run code (script tags, event handlers, <code class="font-mono text-[0.9em]">javascript:</code> links) is stripped by a
+      sanitizer before the preview appears, which is what makes it safe to open a file someone sent you.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">Saving the rendered file as a PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      <strong class="text-foreground">Save as PDF</strong> opens your browser's print dialog with only the document in it: no
+      toolbar, no source pane, no page chrome. Pick a PDF destination and save. The PDF's suggested file name comes from the
+      document's first <code class="font-mono text-[0.9em]"># heading</code>, or from the file name if there isn't one.
+    </p>
+    <ul class="mt-4 list-disc pl-6 space-y-2 text-muted-foreground">
+      <li>In Chrome and Edge, set <strong class="text-foreground">Destination</strong> to <strong class="text-foreground">Save as PDF</strong>.
+        On Windows, <strong class="text-foreground">Microsoft Print to PDF</strong> also works from any browser.</li>
+      <li>The browser may print the date, page title and URL in the margins. In Chrome, untick
+        <strong class="text-foreground">Headers and footers</strong> under <strong class="text-foreground">More settings</strong> for a clean page.</li>
+      <li>Links stay clickable in the PDF when you use the browser's own PDF destination. Text stays selectable and searchable,
+        because it's printed as text rather than as an image.</li>
+      <li>Pages are A4 with a 16 mm margin. Long tables and code blocks break across pages where they fall.</li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      For anything beyond one file, such as a folder of notes, a custom stylesheet or a table of contents, a command-line
+      converter is the better tool; the <a href="/guide/pandoc-markdown-to-pdf/" class="underline underline-offset-4">Pandoc guide</a>
+      has the commands.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="privacy-heading">
+    <h2 id="privacy-heading" class="font-serif text-3xl tracking-tight">What happens to your file</h2>
+    <p class="mt-4 text-muted-foreground">
+      Nothing leaves your device. The file is read by the browser's own file API and rendered by JavaScript already loaded with
+      this page; the viewer has no upload step and makes no network requests with your text. Two things are worth knowing:
+      the last text you viewed is saved in your browser's local storage, so it survives a reload (the
+      <strong class="text-foreground">Clear</strong> button removes it), and images your Markdown links to by URL are fetched from
+      the site that hosts them, as they would be in any viewer or on GitHub.
+    </p>
+  </section>
+
+  <section class="mt-16 border-t border-border pt-10" aria-labelledby="client-heading">
+    <h2 id="client-heading" class="font-serif text-2xl">When the PDF is going to a client</h2>
+    <p class="mt-3 text-muted-foreground leading-relaxed">
+      This viewer prints the Markdown as it is, in a plain document style. If the PDF is a proposal or a statement of work,
+      <a href="/" class="underline underline-offset-4">Markpdf</a> renders the same Markdown with your logo, brand colour and a
+      document template, and keeps the files in one place for the next client.
+    </p>
+  </section>
+
+  <div class="print-root viewer-print doc-preview" data-print aria-hidden="true"></div>
+</GuidePage>
+
+<style is:global>
+  /* Wider than the article column on desktop so the split view has room. */
+  @media (min-width: 1024px) {
+    .viewer-breakout { width: min(72rem, calc(100vw - 3rem)); margin-left: 50%; transform: translateX(-50%); }
+  }
+  [data-dropzone] { position: relative; }
+  .drop-overlay {
+    display: none; position: absolute; inset: 0; border-radius: 1rem; border: 2px dashed currentColor;
+    background: color-mix(in srgb, var(--background, #fff) 85%, transparent);
+    align-items: center; justify-content: center; font-weight: 600; font-size: 1.125rem;
+  }
+  [data-dropzone].is-dragging .drop-overlay { display: flex; }
+
+  /* Print: the viewer prints only its own .print-root, moved under <body> by
+     the script. display:none on everything else avoids blank trailing pages
+     (the app's global rule only hides with visibility). */
+  .viewer-print { display: none; }
+  @media print {
+    @page { size: A4; margin: 16mm !important; }
+    html.viewer-printing body > *:not(.viewer-print) { display: none !important; }
+    html.viewer-printing .viewer-print {
+      display: block !important; position: static !important;
+      font-size: 11pt; color: #1e293b; background: #fff; padding: 0;
+    }
+  }
+</style>
+
+<script>
+  import { renderMarkdown } from "@/lib/markdown";
+  import { isMarkdownFile, titleFromMarkdown, demoteHeadings, MAX_BYTES } from "@/lib/md-viewer.mjs";
+
+  // Local only: FileReader + localStorage. No fetch/XHR/sendBeacon anywhere here.
+  const STORE_KEY = "markpdf-viewer:last";
+
+  const root = document.querySelector<HTMLElement>("[data-md-viewer]");
+  if (root) {
+    const source = root.querySelector<HTMLTextAreaElement>("[data-source]")!;
+    const preview = root.querySelector<HTMLElement>("[data-preview]")!;
+    const msg = root.querySelector<HTMLElement>("[data-msg]")!;
+    const fileLabel = root.querySelector<HTMLElement>("[data-filename]")!;
+    const fileInput = root.querySelector<HTMLInputElement>("[data-file]")!;
+    const dropzone = root.querySelector<HTMLElement>("[data-dropzone]")!;
+    const printEl = document.querySelector<HTMLElement>("[data-print]")!;
+    let fileName = "";
+
+    // Move the print root directly under <body> so the print CSS can hide
+    // every sibling with display:none.
+    document.body.appendChild(printEl);
+
+    const render = () => {
+      // DOMPurify-sanitised in the browser; headings demoted (one <h1> per page).
+      preview.innerHTML = demoteHeadings(renderMarkdown(source.value));
+    };
+    const save = () => {
+      try { localStorage.setItem(STORE_KEY, source.value); } catch { /* storage full or blocked */ }
+    };
+    let timer: number | undefined;
+    const onEdit = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { render(); save(); }, 120);
+    };
+
+    try {
+      const last = localStorage.getItem(STORE_KEY);
+      if (last !== null && last !== source.value) { source.value = last; }
+    } catch { /* ignore */ }
+    render();
+
+    source.addEventListener("input", onEdit);
+
+    const readFile = (file: File) => {
+      msg.textContent = "";
+      if (!isMarkdownFile(file.name, file.type)) {
+        msg.textContent = `${file.name} doesn't look like a Markdown or text file (.md, .markdown, .txt).`;
+        return;
+      }
+      if (file.size > MAX_BYTES) {
+        msg.textContent = `${file.name} is larger than 2 MB, too big to preview here.`;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        source.value = String(reader.result ?? "");
+        fileName = file.name;
+        fileLabel.textContent = file.name;
+        render(); save();
+        showTab("preview");
+      };
+      reader.onerror = () => { msg.textContent = `Couldn't read ${file.name}.`; };
+      reader.readAsText(file);
+    };
+
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files?.[0];
+      if (f) readFile(f);
+      fileInput.value = "";
+    });
+
+    let depth = 0;
+    dropzone.addEventListener("dragenter", (e) => { e.preventDefault(); depth++; dropzone.classList.add("is-dragging"); });
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); });
+    dropzone.addEventListener("dragleave", () => { depth = Math.max(0, depth - 1); if (!depth) dropzone.classList.remove("is-dragging"); });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault(); depth = 0; dropzone.classList.remove("is-dragging");
+      const f = e.dataTransfer?.files?.[0];
+      if (f) readFile(f);
+    });
+
+    root.querySelector("[data-act=clear]")!.addEventListener("click", () => {
+      source.value = ""; fileName = ""; msg.textContent = "";
+      fileLabel.textContent = "or drop a .md file anywhere on this box";
+      try { localStorage.removeItem(STORE_KEY); } catch { /* ignore */ }
+      render();
+      showTab("source");
+      source.focus();
+    });
+
+    // Print: fill the print root, give the PDF a file name via document.title
+    // only for the duration of the dialog, then restore.
+    const pageTitle = document.title;
+    const beforePrint = () => {
+      printEl.innerHTML = renderMarkdown(source.value);
+      document.documentElement.classList.add("viewer-printing");
+      document.title = titleFromMarkdown(source.value, fileName);
+    };
+    const afterPrint = () => {
+      document.documentElement.classList.remove("viewer-printing");
+      document.title = pageTitle;
+      printEl.innerHTML = "";
+    };
+    // beforeprint/afterprint also cover Ctrl+P and the browser's own Print menu.
+    window.addEventListener("beforeprint", beforePrint);
+    window.addEventListener("afterprint", afterPrint);
+    root.querySelector("[data-act=print]")!.addEventListener("click", () => {
+      if (!source.value.trim()) { msg.textContent = "Nothing to save yet: open a file or paste some Markdown."; return; }
+      window.print();
+    });
+
+    // Mobile tabs (the split view is md+ only).
+    const tabs = root.querySelectorAll<HTMLButtonElement>("[data-tab]");
+    const panes = root.querySelectorAll<HTMLElement>("[data-pane]");
+    function showTab(name: string) {
+      tabs.forEach((t) => {
+        const on = t.dataset.tab === name;
+        t.setAttribute("aria-selected", String(on));
+        t.classList.toggle("bg-muted", on);
+      });
+      // max-md: only — on desktop both panes always show.
+      panes.forEach((p) => p.classList.toggle("max-md:hidden", p.dataset.pane !== name));
+    }
+    tabs.forEach((t) => t.addEventListener("click", () => showTab(t.dataset.tab!)));
+  }
+</script>

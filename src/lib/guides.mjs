@@ -289,6 +289,46 @@ export const GUIDES = [
     live: true,
   },
   {
+    path: "/markdown/viewer/",
+    title: "Online Markdown Viewer",
+    description:
+      "Open or paste a Markdown file and read it rendered in your browser, then save it as a PDF. Nothing is uploaded; the file stays on your device.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/open-md-file/",
+    title: "How to Open an .md File",
+    description:
+      "Open a Markdown (.md) file on Windows, Mac, Linux or your phone: as plain text, rendered in an editor or browser, or converted to PDF.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/md-file/",
+    title: "What Is an .md File?",
+    description:
+      "An .md file is a plain-text Markdown document. What's inside one, which programs open and edit it, and how to turn it into a PDF or Word file.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/markdown/viewer-mac/",
+    title: "Markdown Viewers for Mac",
+    description:
+      "Ways to view Markdown files on a Mac: Quick Look, free and paid editors, VS Code preview, and the browser, with what each one handles.",
+    hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
     path: "/save-webpage-as-markdown/",
     title: "Save a Webpage as Markdown",
     live: false,

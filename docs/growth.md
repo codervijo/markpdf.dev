@@ -180,3 +180,12 @@ https://search.google.com/search-console directly.
 - **Action:** 8 syntax pages (~950–1,500 words, 4–9 rendered examples, 5 FAQs each; GitHub/Pandoc/PHP Markdown Extra claims checked against their docs) + `/markdown/table-generator/` (works without JS: SSR grid, output and preview); sibling links from v2.B pages; sitemap 33 → 42 URLs.
 - **Result:** TBD — review 28 days after first indexed.
 - **Learning:** TBD.
+
+## 2026-12-08 — v2.D: markdown files + online viewer
+- **Status:** active
+- **Hypothesis:** "How do I open/view this .md file" queries (KD 6–18) are answered today by thin tool sites, forum posts and app-store listings; a working in-browser viewer plus three sourced how-to pages can win them, and the viewer is a direct path into Markpdf's PDF export.
+- **KPI:** indexed count for 4 new URLs; 28d impressions for: online markdown viewer (2.4k), how to open md file (2.9k), .md file (1.9k), markdown viewer mac (1.9k). US volumes and KD per PRD v2.D (DataForSEO / Serpstat, 2026-12-07).
+- **Baseline:** 0 — new URLs. Site 1/22 inspected indexed; 28d 5 impressions / 0 clicks (2026-12-07).
+- **Action:** `/markdown/viewer/` (open, drag or paste, live GFM preview, save as PDF, nothing uploaded, works without JS as a sample) + 3 guides with every third-party claim sourced to the vendor's page (2026-12-08); sitemap 42 → 46 URLs.
+- **Result:** TBD — review 28 days after first indexed.
+- **Learning:** TBD.

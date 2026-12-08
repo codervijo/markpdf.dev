@@ -1,0 +1,173 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import MdExample from "@/components/MdExample.astro";
+
+// Sources, checked 2026-12-08:
+// - Media type text/markdown, extensions .md/.markdown, charset REQUIRED,
+//   UTI net.daringfireball.markdown conforming to public.plain-text: RFC 7763
+//   (rfc-editor.org/rfc/rfc7763.txt)
+// - Markdown 1.0.1, 17 Dec 2004, "a text-to-HTML conversion tool for web
+//   writers": daringfireball.net/projects/markdown/
+// - Google Docs Markdown import / Download > Markdown (.md):
+//   support.google.com/docs/answer/12014036
+// The rendered pane is Markpdf's renderer (marked, GFM).
+
+const readme = `# invoice-tool
+
+Generates PDF invoices from a CSV.
+
+## Install
+
+\`\`\`
+npm install invoice-tool
+\`\`\`
+
+## Usage
+
+1. Export your hours as \`hours.csv\`
+2. Run \`invoice-tool hours.csv\`
+
+| Option     | Default |
+|------------|---------|
+| \`--currency\` | USD     |`;
+
+const frontMatter = `---
+title: Q3 security review
+client: Acme Ltd
+date: 2026-11-30
+---
+
+# Q3 security review
+
+Findings are ranked by severity.`;
+
+const faq = [
+  {
+    q: "Is .md the same as .markdown?",
+    a: "Yes. Both extensions mean a Markdown file; RFC 7763, which registers the text/markdown media type, lists .md and .markdown as its file extensions. .md is far more common, partly because it's short and partly because code hosts look for README.md by name.",
+  },
+  {
+    q: "Can an .md file contain a virus?",
+    a: "An .md file is plain text, so opening it in a text editor runs nothing. The risk is in what it points to: a rendered file can contain links and images from anywhere, and some viewers display HTML embedded in it. Be as careful with its links as with an email's. A file that only pretends to be Markdown, such as notes.md.exe, is a different file type; turn on file extensions in your file manager to see the full name.",
+  },
+  {
+    q: "What program creates .md files?",
+    a: "Any text editor: write Markdown and save with the .md extension. Markdown editors and note apps save .md files by default, and Google Docs exports one through File > Download > Markdown (.md).",
+  },
+  {
+    q: "What encoding should an .md file use?",
+    a: "UTF-8. RFC 7763 makes the charset parameter required when Markdown is sent with the text/markdown type, and UTF-8 is what code hosts, editors and converters expect. A file saved in another encoding shows garbled accented characters in most tools.",
+  },
+  {
+    q: "How do I convert an .md file to PDF or Word?",
+    a: "For a PDF, open it in a Markdown viewer and save as PDF, use Pandoc on the command line, or use Markpdf for a branded client document. For Word, convert it to .docx with Pandoc or import it into Google Docs and download it as Word.",
+  },
+];
+
+const related = [
+  { title: "How to Open an .md File", href: "/markdown/open-md-file/", docType: "Markdown" },
+  { title: "Online Markdown Viewer", href: "/markdown/viewer/", docType: "Markdown" },
+  { title: "Markdown syntax guide", href: "/markdown/", docType: "Markdown" },
+];
+---
+
+<GuidePage
+  title="MD File: What the .md Extension Is and Opens With | Markpdf"
+  canonicalPath="/markdown/md-file/"
+  current="markdown"
+  docType="Markdown"
+  h1="What Is an .md File?"
+  introText={"An .md file is a Markdown document: plain text that uses symbols such as # for headings, ** for bold and - for list items. Any text editor opens it, and a Markdown viewer shows it formatted. The extension is registered with the media type text/markdown (RFC 7763), and .markdown means the same thing. You'll find .md files as README files in code projects, as documentation, and as notes in apps that store plain files."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Markdown", href: "/markdown/" },
+    { name: ".md files" },
+  ]}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="inside-heading">
+    <h2 id="inside-heading" class="font-serif text-3xl tracking-tight">What's inside one</h2>
+    <p class="mt-4 text-muted-foreground">
+      Open an .md file in a text editor and you see ordinary text with some punctuation that carries meaning. A typical
+      README, the most common .md file there is, looks like this, next to the formatted result:
+    </p>
+    <MdExample md={readme} label="README.md" />
+    <p class="mt-4 text-muted-foreground">
+      Nothing in the file is hidden or binary. There are no fonts, no page size, no embedded images: an image is a link to
+      a separate file, and the look comes from whatever renders it. That's the point of the format. The same file reads
+      sensibly as raw text, displays formatted on a code host, and becomes a PDF or a web page without being rewritten.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="origin-heading">
+    <h2 id="origin-heading" class="font-serif text-3xl tracking-tight">Where the format comes from</h2>
+    <p class="mt-4 text-muted-foreground">
+      Markdown was published on Daring Fireball, whose download page lists Markdown 1.0.1 dated 17 December 2004 and
+      describes it as "a text-to-HTML conversion tool for web writers". That original description left edge cases open,
+      so later specifications pinned them down. CommonMark defines the core syntax precisely, and GitHub Flavored Markdown
+      adds tables, task lists and strikethrough on top. An .md file doesn't say which flavor it's written in, which is why
+      the same file can render slightly differently in two apps. The <a href="/markdown/" class="underline underline-offset-4">Markdown syntax guide</a>
+      notes where each element comes from.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="technical-heading">
+    <h2 id="technical-heading" class="font-serif text-3xl tracking-tight">The technical details</h2>
+    <div class="mt-6 overflow-x-auto rounded-lg border border-border">
+      <table class="w-full text-sm">
+        <tbody>
+          <tr class="border-b border-border"><th class="p-3 text-left font-medium align-top w-1/3">Extensions</th><td class="p-3 text-muted-foreground">.md, .markdown</td></tr>
+          <tr class="border-b border-border"><th class="p-3 text-left font-medium align-top">Media (MIME) type</th><td class="p-3 text-muted-foreground"><code class="font-mono text-[0.9em]">text/markdown</code>, registered by RFC 7763 (2016)</td></tr>
+          <tr class="border-b border-border"><th class="p-3 text-left font-medium align-top">Character set</th><td class="p-3 text-muted-foreground">Required as a parameter by RFC 7763; UTF-8 in practice</td></tr>
+          <tr class="border-b border-border"><th class="p-3 text-left font-medium align-top">Apple type identifier</th><td class="p-3 text-muted-foreground"><code class="font-mono text-[0.9em]">net.daringfireball.markdown</code>, conforming to plain text (recommended by RFC 7763)</td></tr>
+          <tr><th class="p-3 text-left font-medium align-top">Binary or text</th><td class="p-3 text-muted-foreground">Plain text: no magic number, readable in any editor</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-16" aria-labelledby="where-heading">
+    <h2 id="where-heading" class="font-serif text-3xl tracking-tight">Where you'll find .md files</h2>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground">README.md</strong> at the top of a code project, shown formatted on the project's
+        page. The <a href="/templates/readme/" class="underline underline-offset-4">README template</a> covers what goes in one.
+      </li>
+      <li><strong class="text-foreground">Documentation</strong> such as CHANGELOG.md, CONTRIBUTING.md and folders of docs that a site generator turns into web pages.</li>
+      <li><strong class="text-foreground">Notes</strong> in apps that keep each note as a separate plain file rather than in a database.</li>
+      <li><strong class="text-foreground">Exports</strong>: Google Docs can download a document as Markdown (.md).</li>
+      <li><strong class="text-foreground">Client documents</strong> written in Markdown and turned into PDFs, such as proposals and scopes of work.</li>
+    </ul>
+    <p class="mt-4 text-muted-foreground">
+      Some files start with a block of settings between two <code class="font-mono text-[0.9em]">---</code> lines, called
+      front matter. It holds data for the tool that processes the file, like a title or a date, and isn't part of Markdown
+      itself. A renderer that doesn't expect it shows it as text:
+    </p>
+    <MdExample md={frontMatter} note="Markpdf's renderer, like other plain GFM renderers, treats the opening --- as a horizontal rule, and the closing --- turns the settings above it into a large heading. Site generators strip front matter before rendering." />
+  </section>
+
+  <section class="mt-16" aria-labelledby="create-heading">
+    <h2 id="create-heading" class="font-serif text-3xl tracking-tight">Creating one</h2>
+    <p class="mt-4 text-muted-foreground">
+      Write in any text editor and save with the .md extension, in UTF-8. On Windows, check that the editor hasn't added
+      .txt after it, which happens when the file type is left as "Text document"; turn on file name extensions in File
+      Explorer to see the real name. Start with the elements you'll use most:
+      <a href="/markdown/headings/" class="underline underline-offset-4">headings</a>,
+      <a href="/markdown/lists/" class="underline underline-offset-4">lists</a>,
+      <a href="/markdown/links/" class="underline underline-offset-4">links</a> and
+      <a href="/markdown/tables/" class="underline underline-offset-4">tables</a>.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">From .md to a file anyone can open</h2>
+    <p class="mt-4 text-muted-foreground">
+      An .md file is easy to write and awkward to send: the person receiving it needs to know what to open it with. Before
+      it leaves your hands, convert it. The <a href="/markdown/viewer/" class="underline underline-offset-4">online viewer</a>
+      saves a PDF from the browser; <a href="/" class="underline underline-offset-4">Markpdf</a> exports it with your branding
+      for client work; and the <a href="/guide/markdown-to-docx/" class="underline underline-offset-4">DOCX guide</a> covers
+      Word, for when the other side needs to edit.
+    </p>
+  </section>
+</GuidePage>
