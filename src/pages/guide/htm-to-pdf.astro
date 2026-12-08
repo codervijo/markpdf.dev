@@ -1,0 +1,147 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import RelatedGuide from "@/components/RelatedGuide.astro";
+
+// Sources checked 2026-12-08:
+// - Chrome print shortcut (Ctrl+P / ⌘+P), destination, Save as PDF:
+//   support.google.com/chrome/answer/1069693
+// - Word: File > Save a Copy / Save As, choose PDF; Mac: File Format > PDF:
+//   support.microsoft.com/en-us/office/save-or-convert-to-pdf-or-xps-in-office-desktop-apps-d85416c5-7d77-4fd6-a216-6f4bf7c7c110
+// Phrased generally (no Microsoft page found): Word's save-as-web-page options
+// and the companion images folder naming.
+
+const howToSteps = [
+  { name: "Keep the file with its folder", text: "If the .htm file has a folder next to it with a matching name (often ending in _files), keep them side by side. That folder holds the images." },
+  { name: "Open the file in a browser", text: "Double-click it, or drag it into Chrome, Edge, Firefox or Safari." },
+  { name: "Open the print dialog", text: "Press Ctrl+P on Windows or Linux, Cmd+P on a Mac." },
+  { name: "Save as PDF", text: "Set the destination to Save as PDF, check every page of the preview, and save." },
+];
+
+const faq = [
+  { q: "Is an HTM file the same as an HTML file?", a: "Yes. .htm and .html are two extensions for the same format, a web page written in HTML. The shorter one survives from systems that only allowed three-letter extensions. Browsers open both identically, and renaming report.htm to report.html changes nothing about its contents." },
+  { q: "Why are the images missing from my PDF?", a: "The .htm file usually doesn't contain its images; it points to them. When a program saves a page as HTML it often puts the images in a folder beside the file. If the .htm was moved, emailed or unzipped without that folder, the links point nowhere, and the browser shows empty boxes, which then print as empty boxes." },
+  { q: "Can I open an .htm file in Word and save it as a PDF?", a: "Usually, yes, and for a file Word created it's often the better route because Word rebuilds its own page layout. Open it with File > Open, then use File > Save a Copy (or Save As) and choose PDF. Pages that came from the web rather than from Word often look worse in Word than in a browser." },
+  { q: "How do I convert an HTM file to PDF on a Mac?", a: "Open it in Chrome or Safari and press Cmd+P. In Chrome, set the destination to Save as PDF; in Safari, use the PDF button in the print dialog. The images-folder rule applies on a Mac too: the folder has to sit next to the file." },
+  { q: "Is it safe to use an online HTM to PDF converter?", a: "It works, but you're uploading the file to someone else's server, and images in a separate folder won't come with it unless the site accepts a zip. For anything confidential, like an exported report, statement or contract, print it to PDF in your own browser instead." },
+];
+
+const related = [
+  { title: "How to Convert an HTML File to PDF", href: "/guide/html-to-pdf/", docType: "Guide" },
+  { title: "How to Convert MHTML to PDF", href: "/guide/mhtml-to-pdf/", docType: "Guide" },
+  { title: "How to Save a Webpage as a PDF", href: "/save-webpage-as-pdf/", docType: "Guide" },
+];
+
+const layout = `Downloads/
+├── quarterly-report.htm
+└── quarterly-report_files/
+    ├── chart.png
+    ├── logo.png
+    └── styles.css`;
+
+const imgTag = `<img src="quarterly-report_files/chart.png">`;
+---
+
+<GuidePage
+  title="HTM to PDF: Convert .htm Files and Keep the Images | Markpdf"
+  canonicalPath="/guide/htm-to-pdf/"
+  docType="Guide"
+  h1="How to Convert an HTM File to PDF"
+  introText={"Open the .htm file in your browser, press Ctrl+P (Cmd+P on a Mac), set the destination to Save as PDF and save. An .htm file is an ordinary HTML web page with a three-letter extension, so any browser opens it. If the PDF comes out without images, the file has lost the folder of images that was saved next to it. If Word created the file, opening it in Word and saving as PDF there often gives a cleaner result."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Guides", href: "/guides/" },
+    { name: "HTM to PDF" },
+  ]}
+  howToTitle="Convert an HTM file to PDF in a browser"
+  howToSteps={howToSteps}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="what-heading">
+    <h2 id="what-heading" class="font-serif text-3xl tracking-tight">.htm and .html are the same thing</h2>
+    <p class="mt-4 text-muted-foreground">
+      There's no separate HTM format. The file inside is HTML, the markup every web page is written in, and the extension is the
+      short form from the era when file systems such as MS-DOS allowed only three characters after the dot. Software that dates
+      from then, or copies its conventions, still writes <code class="font-mono text-[0.9em]">.htm</code>. Browsers don't care
+      which one they get.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      That means the conversion itself is the same as for any HTML file, and the
+      <a href="/guide/html-to-pdf/" class="underline underline-offset-4">HTML to PDF guide</a> covers it in depth: print settings,
+      page breaks, background colours and command-line tools. This page covers what's specific to the .htm files people actually
+      receive, which mostly come from three places.
+    </p>
+    <ul class="mt-4 space-y-2 text-muted-foreground list-disc pl-5">
+      <li><strong class="text-foreground font-medium">Word and other Office programs</strong>, which can save a document as a web
+        page.</li>
+      <li><strong class="text-foreground font-medium">Email and business software</strong> that exports messages, invoices or
+        reports as HTML.</li>
+      <li><strong class="text-foreground font-medium">Older websites</strong> and site downloads, where every page ends in
+        .htm.</li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="files-heading">
+    <h2 id="files-heading" class="font-serif text-3xl tracking-tight">The folder that has to travel with the file</h2>
+    <p class="mt-4 text-muted-foreground">
+      An HTML page doesn't contain its pictures. It contains instructions to fetch them. When a program saves a page with images,
+      it usually writes the images, and often a stylesheet, into a folder beside the .htm file, named after it:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono">{layout}</pre>
+    <p class="mt-4 text-muted-foreground">Inside the .htm, each image is a relative link into that folder:</p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono">{imgTag}</pre>
+    <p class="mt-4 text-muted-foreground">
+      Attach only <code class="font-mono text-[0.9em]">quarterly-report.htm</code> to an email, or copy it to another folder, and
+      that link points at nothing. The browser shows a broken-image icon or an empty box, the layout may lose its styling, and the
+      PDF faithfully records the damage. To fix it, get the folder from whoever sent the file (zipping both together is the
+      reliable way to send them) and put it back next to the .htm with its name unchanged. Reload, and the images return.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      To check what a file expects, open it in a plain-text editor and search for <code class="font-mono text-[0.9em]">src=</code>.
+      Paths starting with a folder name need that folder. Paths starting with <code class="font-mono text-[0.9em]">https://</code>
+      load from the internet, so they work anywhere you're online, as long as the site still hosts them.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="browser-heading">
+    <h2 id="browser-heading" class="font-serif text-3xl tracking-tight">Printing it to PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      Open the file in a browser, then Ctrl+P (Cmd+P on a Mac). In Chrome, choose <em>Save as PDF</em> as the destination instead
+      of a printer. Before saving, open <em>More settings</em>: turn
+      off headers and footers unless you want the file path printed at the top of every page, and turn on background graphics if
+      shaded table rows or coloured headings have gone white.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      Exported reports are often wider than a page. If the right-hand columns of a table are cut off, switch the layout to
+      landscape or lower the scale until the whole table fits in the preview. The
+      <a href="/guide/html-to-pdf/" class="underline underline-offset-4">HTML to PDF guide</a> explains why tables and long
+      sections split across pages and the CSS that stops it, if you can edit the file.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="word-heading">
+    <h2 id="word-heading" class="font-serif text-3xl tracking-tight">If Word made the file, let Word convert it</h2>
+    <p class="mt-4 text-muted-foreground">
+      A document Word saved as a web page keeps much of its Word formatting inside the HTML. A browser approximates that layout;
+      Word can usually reopen it and lay it out as a document again, with page size and margins. So for Word-made .htm files:
+      open the file in Word (File &gt; Open), then use <em>File &gt; Save a Copy</em>, or <em>Save As</em> for an unsaved file, and
+      pick PDF from the list. That's the route Microsoft documents for saving any Word document as PDF. On a Mac, choose
+      <em>Save As</em>, then PDF under <em>File Format</em>.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      The images-folder rule still applies: Word needs the folder beside the file to put the pictures back. For .htm files that
+      came from a website or an export tool rather than from Word, the browser is usually the better converter, because Word
+      reinterprets web layouts and can shift them.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">When the .htm is a document you're still writing</h2>
+    <p class="mt-4 text-muted-foreground">
+      Saving a proposal or report as a web page to email it, then converting that back to PDF, is a long way round. If you
+      control the source, write it in Markdown and export the PDF directly: <a href="/" class="underline underline-offset-4">Markpdf</a>
+      turns a Markdown file into a branded PDF in one step, with nothing to keep in a side folder.
+    </p>
+    <RelatedGuide path="/guide/mhtml-to-pdf/" lead="Got a single-file .mht or .mhtml archive instead?" />
+  </section>
+</GuidePage>

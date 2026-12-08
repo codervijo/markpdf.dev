@@ -189,3 +189,12 @@ https://search.google.com/search-console directly.
 - **Action:** `/markdown/viewer/` (open, drag or paste, live GFM preview, save as PDF, nothing uploaded, works without JS as a sample) + 3 guides with every third-party claim sourced to the vendor's page (2026-12-08); sitemap 42 → 46 URLs.
 - **Result:** TBD — review 28 days after first indexed.
 - **Learning:** TBD.
+
+## 2026-12-08 — v2.E: HTML / webpage → PDF cluster
+- **Status:** active
+- **Hypothesis:** "convert an HTML/MHTML/HTM file to PDF" SERPs are dominated by upload-based online converters; a no-upload, fix-the-breakage guide set wins the how-to share of those queries, and the hub gives `/save-webpage-as-pdf/` (and the extension) more internal weight.
+- **KPI:** indexed count for 3 new URLs; 28d impressions for: html file to pdf (22.2k), mhtml to pdf (1.3k), htm to pdf (720); extension store clicks from these pages (UTM `utm_source=markpdf.dev`). US volumes and KD per PRD v2.E (DataForSEO / Serpstat, 2026-12-07).
+- **Baseline:** 0 — new URLs. Site 1/22 inspected indexed; 28d 5 impressions / 0 clicks (2026-12-07).
+- **Action:** 3 guides (~1,250–1,850 words, HowTo for browser print, 5–6 FAQs; claims sourced to RFC 2557, Microsoft, Google and Chromium docs); `/save-webpage-as-pdf/` gains a saved-file section linking them (updated 2026-12-08); sitemap 46 → 49 URLs.
+- **Result:** TBD — review 28 days after first indexed.
+- **Learning:** TBD.

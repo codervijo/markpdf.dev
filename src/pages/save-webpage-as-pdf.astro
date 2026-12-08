@@ -181,6 +181,29 @@ const faq = [
     </dl>
   </section>
 
+  <section class="mt-16" aria-labelledby="files-heading">
+    <h2 id="files-heading" class="font-serif text-3xl tracking-tight">Converting a saved page file instead</h2>
+    <p class="mt-4 text-muted-foreground">
+      Everything above assumes the page is open in a browser tab. If what you have is a file on disk, the method is
+      the same, but each file type has its own ways of going wrong:
+    </p>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <a href="/guide/html-to-pdf/" class="underline underline-offset-4 text-foreground">An .html file</a>: from a
+        download, an export or a report generator. Styles and images often break once the file has moved away from the
+        folder it was saved with.
+      </li>
+      <li>
+        <a href="/guide/mhtml-to-pdf/" class="underline underline-offset-4 text-foreground">An .mhtml or .mht web archive</a>:
+        a whole page packed into one file, which only some browsers open.
+      </li>
+      <li>
+        <a href="/guide/htm-to-pdf/" class="underline underline-offset-4 text-foreground">An .htm file</a>: often from
+        Word or an email export, usually with a companion <code>_files</code> folder that has to stay next to it.
+      </li>
+    </ul>
+  </section>
+
   <RelatedGuide path="/save-webpage-as-markdown/" lead="Want the text instead?" />
 
   <MarkpdfCta heading="Going the other way: Markdown to a designed PDF">

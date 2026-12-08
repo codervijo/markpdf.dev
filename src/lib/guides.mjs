@@ -13,7 +13,7 @@ export const GUIDES = [
     description:
       "Save any webpage as a PDF in Chrome, Edge, Firefox or Safari — and how to keep the article without the menus, ads and cookie banners that print with it.",
     published: "2026-10-12",
-    updated: "2026-10-14",
+    updated: "2026-12-08",
     ogImage: "/og/save-webpage-as-pdf.png",
     live: true,
   },
@@ -324,6 +324,36 @@ export const GUIDES = [
     description:
       "Ways to view Markdown files on a Mac: Quick Look, free and paid editors, VS Code preview, and the browser, with what each one handles.",
     hub: "markdown",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/guide/html-to-pdf/",
+    title: "How to Convert an HTML File to PDF",
+    description:
+      "Convert an HTML file to PDF with your browser's print dialog, from the command line, or with an extension, and fix missing styles, images and cut-off pages.",
+    hub: "webpage",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/guide/mhtml-to-pdf/",
+    title: "How to Convert MHTML to PDF",
+    description:
+      "Turn an .mhtml or .mht web archive into a PDF: open it in Chrome or Edge and print to PDF, what breaks, and how to save pages as PDF in the first place.",
+    hub: "webpage",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    live: true,
+  },
+  {
+    path: "/guide/htm-to-pdf/",
+    title: "How to Convert an HTM File to PDF",
+    description:
+      "An .htm file is an ordinary HTML page with a three-letter extension. Open it in a browser and save it as a PDF, and fix the files Word and email exports leave behind.",
+    hub: "webpage",
     published: "2026-12-08",
     updated: "2026-12-08",
     live: true,

@@ -70,3 +70,7 @@ to surface "last AI prompt" per project. Keep entries append-only.
 ## 2026-12-08 — v2.D markdown files + online viewer
 > "start v2.D"
 > → registry + hub rows; fork G built `/markdown/viewer/` (local-only, sanitised, print-to-PDF, `md-viewer.mjs` + tests), fork H wrote open-md-file / md-file / viewer-mac with vendor-sourced claims; integrated, audited, og cards.
+
+## 2026-12-08 — v2.E HTML / webpage → PDF cluster
+> "start v2.E" / "docs-only is fine, continue"
+> → first fork launch denied by the permission classifier (briefs asked forks to download and run headless Chrome / WeasyPrint); relaunched with official-doc-sourced flags only, operator approved. Forks I (html-to-pdf) and J (mhtml, htm); hub section on `/save-webpage-as-pdf/`; no local-file claim for the extension.

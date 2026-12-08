@@ -1,0 +1,284 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import ExtensionCta from "@/components/ExtensionCta.astro";
+
+// Sources (checked 2026-12-08):
+// - Chrome print shortcut (Ctrl+P / ⌘+P), destination "Save as PDF":
+//   support.google.com/chrome/answer/1069693
+// - Headless Chrome flags --print-to-pdf[=path] (default output.pdf),
+//   --no-pdf-header-footer, --virtual-time-budget: Chromium source
+//   components/headless/command_handler/headless_command_switches.cc and
+//   headless_command_handler.cc (chromium.googlesource.com); --headless and
+//   "google-chrome --headless" usage: developer.chrome.com/docs/chromium/headless
+// - WeasyPrint CLI `weasyprint <input> <output>`, -s/--stylesheet,
+//   -u/--base-url, -m/--media-type (defaults to print); install via
+//   brew / apt / dnf: doc.courtbouillon.org/weasyprint/stable/
+//   (first_steps.html, api_reference.html); "no JavaScript":
+//   going_further.html
+// None of the commands were run locally for this page.
+
+const STORE = "https://chromewebstore.google.com/detail/aknmbookdcobogmhhnppjofghdjepice?utm_source=markpdf.dev&utm_medium=landing&utm_campaign=save-page-pdf-md";
+const HUB = "https://lamill.io/extensions/save-page-pdf-md";
+
+const howToSteps = [
+  { name: "Open the file in a browser", text: "Double-click the .html file, or drag it into a Chrome or Edge window. It opens as a local file (the address starts with file://)." },
+  { name: "Open the print dialog", text: "Press Ctrl+P on Windows and Linux, or Cmd+P on a Mac." },
+  { name: "Choose Save as PDF", text: "Set the destination to Save as PDF instead of a printer." },
+  { name: "Adjust the layout", text: "Under More settings, set paper size, margins and scale, turn on Background graphics if the page uses coloured backgrounds, and turn off Headers and footers to drop the date, title and file path from the page edges." },
+  { name: "Save", text: "Click Save and pick where the PDF goes." },
+];
+
+const faq = [
+  { q: "How do I convert an HTML file to PDF for free?", a: "Open it in Chrome or Edge, press Ctrl+P (Cmd+P on a Mac) and choose Save as PDF as the destination. It's free, built in, and the file never leaves your computer. Free command-line tools such as headless Chrome and WeasyPrint do the same thing in bulk." },
+  { q: "Why does my PDF have no styling or missing images?", a: "The HTML file points to its stylesheet and images with relative paths, such as css/style.css. If you moved or emailed the .html file without the files next to it, the browser can't find them. Put the folder back together, or make the paths absolute, then print again." },
+  { q: "How do I remove the date and file path from the top and bottom of the PDF?", a: "Those are the browser's headers and footers. In Chrome's print dialog, open More settings and untick Headers and footers. From the command line, headless Chrome has a --no-pdf-header-footer flag." },
+  { q: "Why are the background colours missing in the PDF?", a: "Browsers skip background colours and images when printing unless you tick Background graphics in the print dialog. If you control the HTML, add print-color-adjust: exact to the elements that need their colours, and they print without the reader changing anything." },
+  { q: "Is it safe to use an online HTML to PDF converter?", a: "It means uploading the file to someone else's server. That's fine for public pages, but not for invoices, contracts or anything under NDA. The browser's Save as PDF does the same conversion locally." },
+  { q: "Can I convert many HTML files to PDF at once?", a: "Yes, from the command line. Headless Chrome (chrome --headless --print-to-pdf=out.pdf file.html) or WeasyPrint (weasyprint in.html out.pdf) run in a shell loop over a folder of files." },
+];
+
+const related = [
+  { title: "How to Save a Webpage as a PDF", href: "/save-webpage-as-pdf/", docType: "Guide" },
+  { title: "How to Convert MHTML to PDF", href: "/guide/mhtml-to-pdf/", docType: "Guide" },
+  { title: "How to Convert an HTM File to PDF", href: "/guide/htm-to-pdf/", docType: "Guide" },
+  { title: "How to Convert Markdown to PDF with Pandoc", href: "/guide/pandoc-markdown-to-pdf/", docType: "Guide" },
+];
+
+const pre = "mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono";
+const code = "font-mono text-[0.9em]";
+
+const folder = `invoice/
+├── invoice.html
+├── css/
+│   └── invoice.css
+└── img/
+    └── logo.png`;
+
+const htmlSrc = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Invoice 2026-014</title>
+  <link rel="stylesheet" href="css/invoice.css">
+</head>
+<body>
+  <img src="img/logo.png" alt="Studio logo">
+  <h1>Invoice 2026-014</h1>
+  ...
+</body>
+</html>`;
+
+const printCss = `@media print {
+  nav, .cookie-banner, .share-buttons { display: none; }
+  body { font-size: 11pt; color: #000; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; }
+}`;
+
+const breakCss = `table, figure, pre, .card { break-inside: avoid; }
+h2, h3 { break-after: avoid; }
+.new-section { break-before: page; }`;
+
+const colorCss = `.invoice-header, .total-row {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}`;
+
+const pageCss = `@page {
+  size: A4;          /* or letter */
+  margin: 18mm 16mm;
+}`;
+
+const chromeCmd = `google-chrome --headless --print-to-pdf=invoice.pdf invoice.html
+
+# no date/URL header and footer
+google-chrome --headless --no-pdf-header-footer --print-to-pdf=invoice.pdf invoice.html
+
+# give the page's scripts time to finish first (virtual milliseconds)
+google-chrome --headless --virtual-time-budget=5000 --print-to-pdf=report.pdf report.html`;
+
+const weasyCmd = `weasyprint invoice.html invoice.pdf
+
+# add your own print stylesheet on top of the page's
+weasyprint -s print-fixes.css invoice.html invoice.pdf
+
+# HTML piped in or moved: tell it where relative paths start
+weasyprint -u /path/to/invoice/ - invoice.pdf < invoice.html`;
+
+const loopCmd = `for f in *.html; do
+  google-chrome --headless --no-pdf-header-footer --print-to-pdf="\${f%.html}.pdf" "$f"
+done`;
+---
+
+<GuidePage
+  title="HTML to PDF: Convert an HTML File, No Upload | Markpdf"
+  canonicalPath="/guide/html-to-pdf/"
+  docType="Guide"
+  h1="How to Convert an HTML File to PDF"
+  introText={"Open the .html file in Chrome or Edge, press Ctrl+P (Cmd+P on a Mac), set the destination to Save as PDF, and click Save. The browser lays the page out for paper and writes the PDF on your own computer, with nothing uploaded. If the result is missing styles or images, or cuts content across pages, the fixes below are the usual answers."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Guides", href: "/guides/" },
+    { name: "HTML to PDF" },
+  ]}
+  howToTitle="Save an HTML file as a PDF in your browser"
+  howToSteps={howToSteps}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="settings-heading">
+    <h2 id="settings-heading" class="font-serif text-3xl tracking-tight">The print settings that change the PDF</h2>
+    <p class="mt-4 text-muted-foreground">
+      Most of what people dislike in a browser-made PDF comes from a few defaults in the print dialog, not from the HTML.
+      In Chrome and Edge they sit under <em>More settings</em>:
+    </p>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li><strong class="text-foreground font-medium">Paper size.</strong> Letter or A4. Pick the one the reader will print on; a page laid out for A4 and printed on Letter gets scaled or clipped.</li>
+      <li><strong class="text-foreground font-medium">Margins.</strong> Default, None, Minimum or Custom. If the HTML sets its own page margins with <code class={code}>@page</code> (below), choose Default so they're respected.</li>
+      <li><strong class="text-foreground font-medium">Scale.</strong> Shrinks or enlarges everything. If a wide table is cut off at the right edge, a scale of 80–90% is the quick fix; the CSS fixes below are the lasting one.</li>
+      <li><strong class="text-foreground font-medium">Headers and footers.</strong> Adds the date, page title, file path and page numbers in the margins. For a local file that path looks like <code class={code}>file:///C:/Users/…</code>, which you rarely want a client to see. Untick it.</li>
+      <li><strong class="text-foreground font-medium">Background graphics.</strong> Off by default, so coloured table rows, header bands and dark code blocks print white. Tick it if the design depends on them.</li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="example-heading">
+    <h2 id="example-heading" class="font-serif text-3xl tracking-tight">Worked example: the invoice that lost its styling</h2>
+    <p class="mt-4 text-muted-foreground">
+      A small studio exports invoices as HTML. On the designer's laptop the folder looks like this, and printing
+      <code class={code}>invoice.html</code> gives a branded PDF:
+    </p>
+    <pre class={pre}><code>{folder}</code></pre>
+    <pre class={pre}><code>{htmlSrc}</code></pre>
+    <p class="mt-4 text-muted-foreground">
+      Then someone emails just <code class={code}>invoice.html</code> to the accounts team. They open it and print it, and the
+      PDF comes out in Times New Roman with a broken-image icon where the logo was. Nothing is wrong with the HTML. The
+      lines <code class={code}>href="css/invoice.css"</code> and <code class={code}>src="img/logo.png"</code> are
+      <em>relative</em> paths: the browser looks for a <code class={code}>css</code> and an <code class={code}>img</code>
+      folder next to wherever the HTML file now sits, and there aren't any.
+    </p>
+    <p class="mt-4 text-muted-foreground">Three ways to fix it, from quickest to most durable:</p>
+    <ol class="mt-4 space-y-3 text-muted-foreground list-decimal pl-5">
+      <li>Send the whole folder (zipped), and print from inside it.</li>
+      <li>Point the paths at a server, e.g. <code class={code}>https://studio.example/invoice.css</code>. The file then works anywhere with a network connection.</li>
+      <li>Put the CSS inside a <code class={code}>&lt;style&gt;</code> tag in the HTML and the logo inside the file as a data URL, so the HTML has no outside dependencies at all.</li>
+    </ol>
+    <p class="mt-4 text-muted-foreground">
+      The same thing happens to pages saved from a website with "Webpage, HTML Only": the text is there, the stylesheet
+      and images are still on the website. If the site is still up, printing the live page is easier. If you have a
+      single-file archive instead, the <a href="/guide/mhtml-to-pdf/" class="underline underline-offset-4">MHTML guide</a>
+      covers it, and pages saved from Word with a <code class={code}>_files</code> folder are covered in the
+      <a href="/guide/htm-to-pdf/" class="underline underline-offset-4">HTM guide</a>.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="css-heading">
+    <h2 id="css-heading" class="font-serif text-3xl tracking-tight">When you can edit the HTML: CSS that makes it print well</h2>
+    <p class="mt-4 text-muted-foreground">
+      If the HTML is yours (a report your script generates, an invoice template, documentation), a few lines of CSS do more
+      than any converter setting, and they apply in every browser and in the command-line tools below.
+    </p>
+
+    <h3 class="mt-8 font-serif text-2xl">Hide what doesn't belong on paper</h3>
+    <p class="mt-3 text-muted-foreground">
+      Rules inside <code class={code}>@media print</code> apply only when printing. Use them to drop navigation, banners and
+      buttons, and to print link targets after the link text, since nobody can click paper:
+    </p>
+    <pre class={pre}><code>{printCss}</code></pre>
+
+    <h3 class="mt-8 font-serif text-2xl">Stop tables and figures splitting across pages</h3>
+    <p class="mt-3 text-muted-foreground">
+      A table row cut in half at the bottom of a page, or a heading stranded at the bottom with its paragraph on the next
+      page, is a page-break problem:
+    </p>
+    <pre class={pre}><code>{breakCss}</code></pre>
+    <p class="mt-3 text-muted-foreground">
+      <code class={code}>break-inside: avoid</code> moves the whole block to the next page if it doesn't fit. It can't help
+      a single block taller than a page; split those, or let a long table break between rows.
+    </p>
+
+    <h3 class="mt-8 font-serif text-2xl">Keep background colours without the checkbox</h3>
+    <p class="mt-3 text-muted-foreground">
+      Instead of relying on every reader to tick Background graphics, mark the elements whose colour matters:
+    </p>
+    <pre class={pre}><code>{colorCss}</code></pre>
+
+    <h3 class="mt-8 font-serif text-2xl">Set the page size and margins in the file</h3>
+    <pre class={pre}><code>{pageCss}</code></pre>
+    <p class="mt-3 text-muted-foreground">
+      With this in place, choose Default margins in the print dialog so the browser uses the file's values.
+    </p>
+
+    <h3 class="mt-8 font-serif text-2xl">Images that load as you scroll</h3>
+    <p class="mt-3 text-muted-foreground">
+      Some pages load images with a script only when they scroll into view, keeping the real address in an attribute such
+      as <code class={code}>data-src</code>. Print before scrolling and those images are blank boxes. Scroll to the bottom of
+      the page before pressing Ctrl+P, or, if it's your HTML, put the address in <code class={code}>src</code>.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="cli-heading">
+    <h2 id="cli-heading" class="font-serif text-3xl tracking-tight">From the command line: headless Chrome and WeasyPrint</h2>
+    <p class="mt-4 text-muted-foreground">
+      For more than a handful of files, or for PDFs your code produces, skip the dialog.
+    </p>
+
+    <h3 class="mt-8 font-serif text-2xl">Headless Chrome</h3>
+    <p class="mt-3 text-muted-foreground">
+      Chrome can run without a window and print straight to a file. It's the same engine as the print dialog, so the output
+      matches what you'd get by hand, scripts included. On Linux the program is usually <code class={code}>google-chrome</code>;
+      on Windows and macOS, call the Chrome executable by its full path.
+    </p>
+    <pre class={pre}><code>{chromeCmd}</code></pre>
+    <p class="mt-3 text-muted-foreground">
+      Without a file name, <code class={code}>--print-to-pdf</code> writes <code class={code}>output.pdf</code> in the
+      current folder. To convert a folder of files:
+    </p>
+    <pre class={pre}><code>{loopCmd}</code></pre>
+
+    <h3 class="mt-8 font-serif text-2xl">WeasyPrint</h3>
+    <p class="mt-3 text-muted-foreground">
+      WeasyPrint is a free, open-source HTML-to-PDF converter that aims to support the web standards for printing, so
+      <code class={code}>@page</code> sizes and margins work as written. It installs with
+      <code class={code}>brew install weasyprint</code> on a Mac, <code class={code}>apt install weasyprint</code> on Debian
+      and Ubuntu, and as a downloadable executable on Windows.
+    </p>
+    <pre class={pre}><code>{weasyCmd}</code></pre>
+    <p class="mt-3 text-muted-foreground">
+      It applies <code class={code}>@media print</code> styles by default. The catch: it doesn't run JavaScript, so pages that
+      build their content with scripts (charts, single-page apps) come out empty or half-drawn. Use headless Chrome for those.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="online-heading">
+    <h2 id="online-heading" class="font-serif text-3xl tracking-tight">Online converters, and when not to use them</h2>
+    <p class="mt-4 text-muted-foreground">
+      Online HTML-to-PDF sites take your file, render it on their server and send back a PDF. They're handy on a phone or a
+      locked-down work laptop. But an HTML file is often an invoice, a statement, an exported report or an email: exactly
+      the documents you shouldn't hand to an unknown server. They also hit the same relative-path problem, because you
+      upload one file and the stylesheet stays behind. For anything private, the browser's own Save as PDF gives the same
+      result without the upload.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="live-heading">
+    <h2 id="live-heading" class="font-serif text-3xl tracking-tight">If it's a live webpage, not a file</h2>
+    <p class="mt-4 text-muted-foreground">
+      Printing a website article usually drags along the menu, cookie banner, ads and comments. The
+      <a href="/save-webpage-as-pdf/" class="underline underline-offset-4">webpage-to-PDF guide</a> covers reader mode and the
+      other ways to get just the article. If you do it often, Lamill's <strong class="text-foreground font-medium">Save Page as
+      Markdown or PDF</strong> extension for Chrome pulls out the article and opens a clean print view in one click. It runs
+      locally and nothing is uploaded.
+    </p>
+    <ExtensionCta href={STORE} hub={HUB} name="Save Page as Markdown or PDF" />
+  </section>
+
+  <section class="mt-16" aria-labelledby="close-heading">
+    <h2 id="close-heading" class="font-serif text-3xl tracking-tight">If the HTML started life as Markdown</h2>
+    <p class="mt-4 text-muted-foreground">
+      Plenty of HTML files are just Markdown run through a converter: READMEs, notes, documentation. Converting to HTML and
+      then to PDF is two steps where one will do. Open the <code class={code}>.md</code> file in the
+      <a href="/markdown/viewer/" class="underline underline-offset-4">online Markdown viewer</a> and save it as a PDF from
+      there, or, for a client-facing proposal or report, write it in <a href="/" class="underline underline-offset-4">Markpdf</a>
+      and export a PDF with your logo and colours already in place, without writing any print CSS.
+    </p>
+  </section>
+</GuidePage>

@@ -1,0 +1,180 @@
+---
+import GuidePage from "@/components/GuidePage.astro";
+import ExtensionCta from "@/components/ExtensionCta.astro";
+import RelatedGuide from "@/components/RelatedGuide.astro";
+
+// Sources checked 2026-12-08:
+// - MHTML = MIME multipart/related, Content-Location, resources not in the
+//   archive fall back to "ordinary Internet lookup": RFC 2557 (March 1999),
+//   rfc-editor.org/rfc/rfc2557.txt §8.2 (d)–(e)
+// - Local .mht/.mhtml files launch in Microsoft Edge, or IE mode by policy:
+//   learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/
+//   internetexplorerintegrationlocalmhtfileallowed
+// - Chrome print shortcut (Ctrl+P / ⌘+P), destination, Save as PDF:
+//   support.google.com/chrome/answer/1069693
+// - --headless and --print-to-pdf: developer.chrome.com/docs/chromium/headless,
+//   developer.chrome.com/blog/headless-chrome (not run locally)
+// Not claimed: Chrome/Firefox/Safari opening .mhtml (no official doc found).
+
+const STORE = "https://chromewebstore.google.com/detail/aknmbookdcobogmhhnppjofghdjepice?utm_source=markpdf.dev&utm_medium=landing&utm_campaign=save-page-pdf-md";
+const HUB = "https://lamill.io/extensions/save-page-pdf-md";
+
+const howToSteps = [
+  { name: "Open the archive in a browser", text: "Right-click the .mhtml or .mht file and choose Open with > Microsoft Edge. Microsoft documents that local MHTML files launch in Edge." },
+  { name: "Let the page finish loading", text: "Wait until images appear. Anything the archive didn't capture is fetched from the original site, so an offline machine shows gaps." },
+  { name: "Open the print dialog", text: "Press Ctrl+P (Cmd+P on a Mac)." },
+  { name: "Choose Save as PDF", text: "Set the printer or destination to Save as PDF, check the preview, and save." },
+];
+
+const faq = [
+  { q: "What's the difference between .mht and .mhtml?", a: "Only the extension. Both name the same MHTML format: one text file holding a page's HTML plus its images and styles as MIME parts, so the same steps convert either one." },
+  { q: "Can I convert MHTML to PDF without uploading it?", a: "Yes. Open the file in Microsoft Edge and print it to PDF; the conversion happens on your computer. Online converters do the same job but need the file uploaded, which matters if the archive is a saved invoice, a bank page or anything else private." },
+  { q: "Why are images missing from my PDF?", a: "The archive didn't contain them. When an image isn't stored inside the MHTML file, the browser tries to load it from its original web address, as RFC 2557 specifies. If that address is gone, or you're offline, the image prints as a blank box or a broken-image icon." },
+  { q: "Can I convert a whole folder of MHTML files?", a: "Headless Chrome can print pages to PDF from a script with its --print-to-pdf flag, which is the usual route for batches. Test it on one archive first: we haven't verified it against .mhtml files, and the result depends on what each archive contains." },
+  { q: "How do I get the text out of an MHTML file without converting it?", a: "Open it in a plain-text editor. The HTML part is readable, though it's often encoded as quoted-printable, so you'll see =20 and =3D scattered through it. Images are stored as base64 blocks you can ignore. For clean text, opening it in a browser and copying is easier." },
+];
+
+const related = [
+  { title: "How to Convert an HTML File to PDF", href: "/guide/html-to-pdf/", docType: "Guide" },
+  { title: "How to Convert an HTM File to PDF", href: "/guide/htm-to-pdf/", docType: "Guide" },
+  { title: "How to Save a Webpage as a PDF", href: "/save-webpage-as-pdf/", docType: "Guide" },
+];
+
+const mhtmlSample = `Subject: Invoice 1042
+MIME-Version: 1.0
+Content-Type: multipart/related;
+  type="text/html";
+  boundary="----MultipartBoundary--abc123"
+
+------MultipartBoundary--abc123
+Content-Type: text/html
+Content-Location: https://billing.example.com/invoice/1042
+
+<html>…<img src="https://billing.example.com/logo.png">…</html>
+
+------MultipartBoundary--abc123
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Location: https://billing.example.com/logo.png
+
+iVBORw0KGgoAAAANSUhEUgAA…`;
+
+const headless = `chrome --headless --disable-gpu --print-to-pdf https://www.chromestatus.com/`;
+---
+
+<GuidePage
+  title="MHTML to PDF: Convert .mht Files Without Uploading | Markpdf"
+  canonicalPath="/guide/mhtml-to-pdf/"
+  docType="Guide"
+  h1="How to Convert MHTML to PDF"
+  introText={"Open the .mhtml or .mht file in Microsoft Edge, press Ctrl+P (Cmd+P on a Mac), choose Save as PDF and save. An MHTML file is a web page and its images packed into one file, so the browser displays it like the original page and prints it like any other. Nothing is uploaded, which matters when the archive is a receipt, a statement or a page from behind a login."}
+  breadcrumb={[
+    { name: "Home", href: "/" },
+    { name: "Guides", href: "/guides/" },
+    { name: "MHTML to PDF" },
+  ]}
+  howToTitle="Convert an MHTML file to PDF in the browser"
+  howToSteps={howToSteps}
+  faq={faq}
+  related={related}
+>
+  <section class="mt-16" aria-labelledby="what-heading">
+    <h2 id="what-heading" class="font-serif text-3xl tracking-tight">What's inside an MHTML file</h2>
+    <p class="mt-4 text-muted-foreground">
+      MHTML is defined in RFC 2557 (1999). It was designed so a whole web page could travel as one email: the HTML and every
+      image, stylesheet and script it references go into a single MIME <code class="font-mono text-[0.9em]">multipart/related</code>
+      message. Each part carries a <code class="font-mono text-[0.9em]">Content-Location</code> header with the address it came
+      from, and when the page asks for that address the browser uses the stored copy instead of going online. Some browsers
+      can save a page in the same format as a single file, which is where most <code class="font-mono text-[0.9em]">.mhtml</code>
+      and <code class="font-mono text-[0.9em]">.mht</code> files come from.
+    </p>
+    <p class="mt-4 text-muted-foreground">Open one in a text editor and the structure is easy to see (trimmed here):</p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono">{mhtmlSample}</pre>
+    <p class="mt-4 text-muted-foreground">
+      That structure explains most conversion problems. The archive is only as complete as the moment it was saved, and only as
+      complete as the parts that were written into it.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="edge-heading">
+    <h2 id="edge-heading" class="font-serif text-3xl tracking-tight">Which program to open it with</h2>
+    <p class="mt-4 text-muted-foreground">
+      Microsoft Edge is the safe choice on Windows: Microsoft's own documentation describes local .mht and .mhtml files launching in
+      Edge. On a work PC, an administrator policy can send them to Internet Explorer mode inside Edge instead. Printing works
+      the same way there.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      If the file opens in a different browser and the page displays properly, print from there; the steps are identical. If you
+      see raw text with <code class="font-mono text-[0.9em]">Content-Type</code> lines instead of a page, that program doesn't read
+      MHTML. Open the file in Edge instead.
+    </p>
+    <p class="mt-4 text-muted-foreground">
+      Once it's open, the print settings that matter are the same as for any page: headers and footers off, background graphics
+      on if the page has coloured panels, margins and scale adjusted if text runs off the edge. The
+      <a href="/guide/html-to-pdf/" class="underline underline-offset-4">HTML to PDF guide</a> covers those settings and the print
+      CSS behind them.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="breaks-heading">
+    <h2 id="breaks-heading" class="font-serif text-3xl tracking-tight">Why the PDF doesn't match what you saved</h2>
+    <ul class="mt-4 space-y-3 text-muted-foreground list-disc pl-5">
+      <li>
+        <strong class="text-foreground font-medium">Missing images.</strong> RFC 2557 says that when a referenced resource isn't
+        inside the archive, the browser should fall back to fetching it from the internet. An image the browser never captured,
+        such as one loaded only after you scrolled, is fetched live. If the original site has removed it, or you're offline, it
+        prints as a blank.
+      </li>
+      <li>
+        <strong class="text-foreground font-medium">Old content.</strong> The archive is a snapshot. Prices, stock levels and
+        account balances are whatever they were when the page was saved; printing doesn't refresh them. That's often the point, so
+        keep the original date visible: leave the browser's header and footer on if you want the print date on the PDF.
+      </li>
+      <li>
+        <strong class="text-foreground font-medium">Menus and banners on every page.</strong> The archive saved the whole page,
+        clutter included. A cookie notice that was on screen when it was saved will print, and sticky headers repeat on every PDF
+        page. The <a href="/save-webpage-as-pdf/" class="underline underline-offset-4">webpage-to-PDF guide</a> covers cleaning
+        a page up before printing.
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="batch-heading">
+    <h2 id="batch-heading" class="font-serif text-3xl tracking-tight">Converting a folder of archives</h2>
+    <p class="mt-4 text-muted-foreground">
+      Printing one file at a time stops being practical after a dozen. Chrome's documentation describes a headless mode
+      (<code class="font-mono text-[0.9em]">--headless</code>) and a <code class="font-mono text-[0.9em]">--print-to-pdf</code>
+      flag that writes a page to PDF from the command line. Its documented example prints a web address:
+    </p>
+    <pre class="mt-4 rounded-lg border border-border bg-muted/40 p-4 overflow-x-auto text-[13px] font-mono">{headless}</pre>
+    <p class="mt-4 text-muted-foreground">
+      We haven't run this against .mhtml archives, so convert one file and compare it with the browser's print output before
+      scripting a loop over the folder. The binary's name varies by system (the Chrome docs use
+      <code class="font-mono text-[0.9em]">google-chrome</code> on Linux). The
+      <a href="/guide/html-to-pdf/" class="underline underline-offset-4">HTML to PDF guide</a> has more on the command-line options.
+    </p>
+  </section>
+
+  <section class="mt-16" aria-labelledby="next-heading">
+    <h2 id="next-heading" class="font-serif text-3xl tracking-tight">Next time, save the page as a PDF directly</h2>
+    <p class="mt-4 text-muted-foreground">
+      If you're saving pages as MHTML in order to turn them into PDFs later, skip the middle step. Print the live page to PDF
+      while it's in front of you, while every image is still loaded and the page is still at its address. The
+      <a href="/save-webpage-as-pdf/" class="underline underline-offset-4">guide to saving a webpage as a PDF</a> covers the
+      print settings and how to keep ads and menus out. For pages you save often, Lamill's Chrome extension pulls out just the
+      article and opens it ready to print as a PDF, or saves it as Markdown. It runs locally; nothing is uploaded.
+    </p>
+    <ExtensionCta href={STORE} hub={HUB} name="Save Page as Markdown or PDF" />
+  </section>
+
+  <section class="mt-16" aria-labelledby="pdf-heading">
+    <h2 id="pdf-heading" class="font-serif text-3xl tracking-tight">When the archive is a document you'll send on</h2>
+    <p class="mt-4 text-muted-foreground">
+      Archives often hold something you need to forward: a quote, a statement of work, a client's brief. A printed web page
+      carries the site's layout with it. If you're going to edit the content and send it as your own document, copy the text out,
+      tidy it in Markdown, and export it from <a href="/" class="underline underline-offset-4">Markpdf</a> with your branding
+      instead of the source site's.
+    </p>
+    <RelatedGuide path="/guide/htm-to-pdf/" lead="Got a Word .htm file instead?" />
+  </section>
+</GuidePage>
