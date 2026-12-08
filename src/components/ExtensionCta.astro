@@ -1,6 +1,7 @@
 ---
 // Install CTA for a Lamill Chrome extension. `href` is the UTM-tagged store URL
-// from the tabmill landing brief; keep it verbatim.
+// from the tabmill landing brief; keep it verbatim, plus `&utm_content=<page-slug>`
+// (and -top/-section when a page has two placements) so store clicks attribute per page.
 //   variant="notice" — card under the intro (blurb + button)
 //   variant="button" — button + hub link, for the end of the extension section
 const { href, hub, variant = "button", name } = Astro.props;

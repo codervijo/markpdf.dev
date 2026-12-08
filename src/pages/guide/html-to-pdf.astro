@@ -17,7 +17,7 @@ import ExtensionCta from "@/components/ExtensionCta.astro";
 //   going_further.html
 // None of the commands were run locally for this page.
 
-const STORE = "https://chromewebstore.google.com/detail/aknmbookdcobogmhhnppjofghdjepice?utm_source=markpdf.dev&utm_medium=landing&utm_campaign=save-page-pdf-md";
+const STORE = "https://chromewebstore.google.com/detail/aknmbookdcobogmhhnppjofghdjepice?utm_source=markpdf.dev&utm_medium=landing&utm_campaign=save-page-pdf-md&utm_content=html-to-pdf";
 const HUB = "https://lamill.io/extensions/save-page-pdf-md";
 
 const howToSteps = [
@@ -266,9 +266,8 @@ done`;
       <a href="/save-webpage-as-pdf/" class="underline underline-offset-4">webpage-to-PDF guide</a> covers reader mode and the
       other ways to get just the article. If you do it often, Lamill's <strong class="text-foreground font-medium">Save Page as
       Markdown or PDF</strong> extension for Chrome pulls out the article and opens a clean print view in one click. It runs
-      locally and nothing is uploaded.
+      locally and nothing is uploaded; the install button is <a href="#top-notice" class="underline underline-offset-4">at the top of this page</a>.
     </p>
-    <ExtensionCta href={STORE} hub={HUB} name="Save Page as Markdown or PDF" />
   </section>
 
   <section class="mt-16" aria-labelledby="close-heading">
@@ -281,4 +280,10 @@ done`;
       and export a PDF with your logo and colours already in place, without writing any print CSS.
     </p>
   </section>
+  <div slot="notice" id="top-notice">
+    <ExtensionCta variant="notice" href={STORE} name="Save Page as Markdown or PDF">
+      <span class="font-medium">Converting a webpage you have open, not a file?</span>
+      {" "}Save Page as Markdown or PDF, a Chrome extension by Lamill, saves just the article as a clean PDF in one click.
+    </ExtensionCta>
+  </div>
 </GuidePage>

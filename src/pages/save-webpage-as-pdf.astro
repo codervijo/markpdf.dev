@@ -9,7 +9,9 @@ import RelatedGuide from "@/components/RelatedGuide.astro";
 // (tabmill recipe save-page-pdf-md; brief: tabmill `landing save-page-pdf-md`).
 // Install link is the UTM-tagged store URL from the tabmill brief.
 
-const STORE = "https://chromewebstore.google.com/detail/aknmbookdcobogmhhnppjofghdjepice?utm_source=markpdf.dev&utm_medium=landing&utm_campaign=save-page-pdf-md";
+const STORE_BASE = "https://chromewebstore.google.com/detail/aknmbookdcobogmhhnppjofghdjepice?utm_source=markpdf.dev&utm_medium=landing&utm_campaign=save-page-pdf-md";
+const STORE_TOP = `${STORE_BASE}&utm_content=save-webpage-as-pdf-top`;
+const STORE = `${STORE_BASE}&utm_content=save-webpage-as-pdf-section`;
 const HUB = "https://lamill.io/extensions/save-page-pdf-md";
 const PRIVACY = "https://lamill.io/extensions/privacy";
 
@@ -143,7 +145,7 @@ const faq = [
     <ExtensionCta href={STORE} hub={HUB} name="Save Page as Markdown or PDF" />
   </section>
 
-  <ExtensionCta slot="notice" variant="notice" href={STORE} name="Save Page as Markdown or PDF">
+  <ExtensionCta slot="notice" variant="notice" href={STORE_TOP} name="Save Page as Markdown or PDF">
     <span class="font-medium">Save Page as Markdown or PDF</span>
       {" "}— a Chrome extension by Lamill. One click saves just the article, as a PDF or Markdown.
   </ExtensionCta>

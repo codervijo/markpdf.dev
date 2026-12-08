@@ -207,3 +207,12 @@ https://search.google.com/search-console directly.
 - **Action:** 5 guides (~1,200–1,600 words, 5–6 FAQs, HowTo where step-by-step); marked/micromark output shown from real runs, Pandoc flags/template syntax from pandoc.org/MANUAL.html (2026-12-08, not run); cross-linked with the Pandoc PDF and Markdown→DOCX guides; sitemap 49 → 54 URLs.
 - **Result:** TBD — review 28 days after first indexed.
 - **Learning:** TBD.
+
+## 2026-12-08 — Extension CTA: per-page attribution + earlier button on HTML→PDF
+- **Status:** active
+- **Hypothesis:** Readers of `/guide/html-to-pdf/` who actually have a live webpage bail before the old button at ~72% of the page; a notice under the intro (~7%) catches them. Per-page `utm_content` makes store clicks attributable.
+- **KPI:** Chrome Web Store installs/clicks by `utm_content` (html-to-pdf, mhtml-to-pdf, html-to-markdown, save-webpage-as-pdf-top / -section).
+- **Baseline:** not attributable before this change (all pages sent identical UTMs).
+- **Action:** `utm_content=<page-slug>` on all 4 pages (two placements on `/save-webpage-as-pdf/`); html-to-pdf button moved from the live-webpage section to a notice under the intro (section keeps the prose + a jump link).
+- **Result:** TBD — review 2027-01-05.
+- **Learning:** TBD.
